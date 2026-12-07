@@ -3,13 +3,11 @@ from typing import Any, Optional
 from sqlalchemy.orm import Session
 
 from app.models.models import (
-    Attendance,
     Diagnostic,
     Exam,
     Marks,
     Question,
     Quiz,
-    QuizAttempt,
     RecoveryPlan,
     Reflection,
     Student,
@@ -86,20 +84,37 @@ def get_faculty_overview_and_analytics(
         else []
     )
 
+    all_reflections_rows = (
+        db.query(Reflection).filter(Reflection.question_id.in_(all_q_ids)).all()
+        if all_q_ids
+        else []
+    )
+    not_attempted_pairs = {
+        (r.student_id, r.question_id)
+        for r in all_reflections_rows
+        if r.reflection_type == "Not attempted (Choice)"
+    }
+
     student_ids_in_exam = sorted({m.student_id for m in all_marks_rows})
     students_map = {
         s.id: s for s in db.query(Student).filter(Student.id.in_(student_ids_in_exam)).all()
     }
 
-    # Student totals across the full exam (for pass% and average marks)
+    # Student totals across the full exam (excluding unchosen optional sub-questions)
     stu_got = defaultdict(float)
     stu_max = defaultdict(float)
     for m in all_marks_rows:
+        if (m.student_id, m.question_id) in not_attempted_pairs:
+            continue
         stu_got[m.student_id] += m.marks_obtained
         stu_max[m.student_id] += m.max_marks
 
     total_students = len(student_ids_in_exam)
-    exam_max_marks = round(sum(q.max_marks for q in all_questions), 1)
+    exam_max_marks = (
+        round(sum(stu_max[sid] for sid in student_ids_in_exam) / total_students, 1)
+        if total_students and not_attempted_pairs
+        else round(sum(q.max_marks for q in all_questions), 1)
+    )
     student_percentages = [
         (stu_got[sid] / stu_max[sid]) * 100.0 if stu_max[sid] > 0 else 0.0
         for sid in student_ids_in_exam
@@ -109,13 +124,15 @@ def get_faculty_overview_and_analytics(
     passed_count = sum(1 for pct in student_percentages if pct >= 40.0)
     class_pass_pct = round((passed_count / total_students) * 100.0, 1) if total_students else 0.0
 
-    # Unit-wise aggregation
+    # Unit-wise aggregation (excluding unchosen optional sub-questions)
     q_by_id = {q.id: q for q in filtered_questions}
     unit_got = defaultdict(float)
     unit_max = defaultdict(float)
     unit_lost = defaultdict(float)
 
     for m in marks_rows:
+        if (m.student_id, m.question_id) in not_attempted_pairs:
+            continue
         q = q_by_id.get(m.question_id)
         if not q:
             continue
@@ -154,11 +171,11 @@ def get_faculty_overview_and_analytics(
         outlier["is_outlier"] = outlier["share_percentage"] >= 30.0
         most_difficult_unit = outlier["unit"]
 
-    # Question-wise difficulty & confidence calibration
+    # Question-wise difficulty & confidence calibration (only attempted submissions)
     refl_by_sq = {(r.student_id, r.question_id): r for r in reflections_rows}
     question_wise_difficulty = []
     for q in filtered_questions:
-        qm = [m for m in marks_rows if m.question_id == q.id]
+        qm = [m for m in marks_rows if m.question_id == q.id and (m.student_id, q.id) not in not_attempted_pairs]
         if not qm:
             continue
         avg_q = sum(m.marks_obtained for m in qm) / len(qm)
@@ -197,6 +214,8 @@ def get_faculty_overview_and_analytics(
     topic_refls = defaultdict(list)
 
     for m in marks_rows:
+        if (m.student_id, m.question_id) in not_attempted_pairs:
+            continue
         q = q_by_id.get(m.question_id)
         if not q:
             continue
@@ -326,21 +345,6 @@ def get_faculty_overview_and_analytics(
             f"{students_requiring_checkins} students are flagged for supportive check-ins based on marks and diagnostic evidence."
         )
 
-    # Attendance-loss correlation insight
-    att_records = (
-        db.query(Attendance).filter(Attendance.student_id.in_(student_ids_in_exam)).all()
-        if student_ids_in_exam
-        else []
-    )
-    low_att_units = [
-        a.unit for a in att_records if a.classes_held > 0 and (a.classes_attended / a.classes_held) < 0.75
-    ]
-    if low_att_units:
-        top_att_u = max(set(low_att_units), key=low_att_units.count)
-        suggestions.append(
-            f"{low_att_units.count(top_att_u)} students had <75% attendance in {top_att_u}—share catch-up summaries alongside unit revision."
-        )
-
     return {
         "has_data": True,
         "hod_anonymized": hod_anonymized,
@@ -405,12 +409,20 @@ def get_student_monitoring_table(
         return {"rows": [], "hod_anonymized": hod_anonymized}
 
     all_marks = db.query(Marks).filter(Marks.question_id.in_(q_ids)).all()
+    not_attempted_pairs = {
+        (r.student_id, r.question_id)
+        for r in db.query(Reflection)
+        .filter(Reflection.question_id.in_(q_ids), Reflection.reflection_type == "Not attempted (Choice)")
+        .all()
+    }
     student_ids = sorted({m.student_id for m in all_marks})
     students = {s.id: s for s in db.query(Student).filter(Student.id.in_(student_ids)).all()}
 
     stu_got = defaultdict(float)
     stu_max = defaultdict(float)
     for m in all_marks:
+        if (m.student_id, m.question_id) in not_attempted_pairs:
+            continue
         stu_got[m.student_id] += m.marks_obtained
         stu_max[m.student_id] += m.max_marks
 

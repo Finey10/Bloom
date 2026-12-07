@@ -178,9 +178,13 @@ export function DiagnosticQuizPage() {
                 3 multiple-choice questions · Answer keys remain hidden until submission
               </p>
             </div>
-            <Badge tone={quiz.source === 'gemini' ? 'lavender' : 'mint'}>
+            <Badge tone={quiz.source === 'local_bank' ? 'mint' : 'lavender'}>
               <Sparkles className="h-3 w-3" />
-              {quiz.source === 'gemini' ? 'Gemini Generated' : 'Curated Topic Bank'}
+              {quiz.source === 'groq'
+                ? 'Groq AI Generated'
+                : quiz.source === 'gemini'
+                  ? 'Gemini Generated'
+                  : 'Curated Topic Bank'}
             </Badge>
           </div>
 

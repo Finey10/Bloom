@@ -34,7 +34,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; app: string; gemini_configured: boolean }>('/health'),
+  health: () =>
+    request<{
+      status: string
+      app: string
+      ai_provider: string
+      ai_configured: boolean
+      gemini_configured: boolean
+    }>('/health'),
 
   listStudents: () => request<{ students: StudentSummary[] }>('/students'),
 
@@ -136,12 +143,14 @@ export const api = {
       exam_ids: number[]
       rows_processed: number
       students_count: number
-      attendance_rows_processed: number
       diagnostics_generated: number
     }
   },
 
   resetDemoData: () => request<{ message: string }>('/demo/reset', { method: 'POST' }),
+
+  loadIatPatternDemo: () =>
+    request<{ message: string; exam_id: number }>('/demo/load-iat-pattern', { method: 'POST' }),
 
   getSampleTemplateUrl: () => `${API_BASE}/demo/sample-template`,
 

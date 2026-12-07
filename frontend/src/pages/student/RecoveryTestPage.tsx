@@ -155,9 +155,13 @@ export function RecoveryTestPage() {
                 5 fresh questions (distinct from initial diagnostic questions). Taking this test does not auto-check your study tasks.
               </p>
             </div>
-            <Badge tone={testQuiz.source === 'gemini' ? 'lavender' : 'mint'}>
+            <Badge tone={testQuiz.source === 'local_bank' ? 'mint' : 'lavender'}>
               <Sparkles className="h-3 w-3" />
-              {testQuiz.source === 'gemini' ? 'Gemini Generated' : 'Curated Question Bank'}
+              {testQuiz.source === 'groq'
+                ? 'Groq AI Generated'
+                : testQuiz.source === 'gemini'
+                  ? 'Gemini Generated'
+                  : 'Curated Question Bank'}
             </Badge>
           </div>
 

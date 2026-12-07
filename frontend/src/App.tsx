@@ -10,6 +10,7 @@ import { RootCauseIntelligencePage } from './pages/faculty/RootCauseIntelligence
 import { StudentMonitoringPage } from './pages/faculty/StudentMonitoringPage'
 import { UploadResultsPage } from './pages/faculty/UploadResultsPage'
 import { LandingPage } from './pages/landing/LandingPage'
+import { DiagnosticMathPage } from './pages/shared/DiagnosticMathPage'
 import { DiagnosticQuizPage } from './pages/student/DiagnosticQuizPage'
 import { RecoveryPlanPage } from './pages/student/RecoveryPlanPage'
 import { RecoveryTestPage } from './pages/student/RecoveryTestPage'
@@ -49,6 +50,7 @@ export default function App() {
                   <Route path="recovery-plan" element={<RecoveryPlanPage />} />
                   <Route path="recovery-test" element={<RecoveryTestPage />} />
                   <Route path="progress" element={<StudentProgressPage />} />
+                  <Route path="engine-logic" element={<DiagnosticMathPage />} />
                 </Route>
 
                 <Route path="/faculty" element={<PortalLayout portalRole="faculty" />}>
@@ -59,6 +61,7 @@ export default function App() {
                   <Route path="root-cause" element={<RootCauseIntelligencePage />} />
                   <Route path="monitoring" element={<StudentMonitoringPage />} />
                   <Route path="recovery" element={<RecoveryTrackingPage />} />
+                  <Route path="engine-logic" element={<DiagnosticMathPage />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />

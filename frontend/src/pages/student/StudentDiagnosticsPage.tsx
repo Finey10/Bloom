@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Brain, CheckCircle2, ClipboardCheck, ListChecks, Save } from 'lucide-react'
+import { AlertCircle, Brain, ClipboardCheck, ListChecks, Lock, Save, Sparkles } from 'lucide-react'
 import {
   Badge,
   Card,
@@ -12,7 +12,7 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { useDemo } from '../../hooks/DemoContext'
 import { useStudentDashboard } from '../../hooks/useStudentDashboard'
 import { api } from '../../services/api'
-import type { ReflectionType } from '../../types/bloom'
+import type { ReflectionType, StudentQuestionRow } from '../../types/bloom'
 
 const REFLECTION_OPTIONS: ReflectionType[] = [
   'Confident',
@@ -21,16 +21,23 @@ const REFLECTION_OPTIONS: ReflectionType[] = [
   'Could not recall the concept',
 ]
 
+function extractSubLetter(questionId: string): string {
+  const letters = questionId.toLowerCase().replace(/[^a-z]/g, '')
+  return letters ? letters[letters.length - 1] : questionId.toLowerCase()
+}
+
 export function StudentDiagnosticsPage() {
   const navigate = useNavigate()
   const { notify } = useToast()
   const { selectedStudentId } = useDemo()
-  const { data, loading, error, refresh } = useStudentDashboard()
+  const [selectedExamId, setSelectedExamId] = useState<number | undefined>(undefined)
+  const { data, loading, error, refresh } = useStudentDashboard(selectedExamId)
 
   const [draftReflections, setDraftReflections] = useState<
     Record<number, { reflection_type: ReflectionType; optional_comment: string }>
   >({})
   const [saving, setSaving] = useState(false)
+  const [loadingIat, setLoadingIat] = useState(false)
   const [generatingPlanTopic, setGeneratingPlanTopic] = useState<string | null>(null)
 
   useEffect(() => {
@@ -60,6 +67,76 @@ export function StudentDiagnosticsPage() {
     )
   }
 
+  const choiceRule = data.selected_exam.choice_rule
+  const hasIatExam = data.available_exams.some((ex) => ex.exam_name.includes('IAT-2'))
+
+  const handleLoadIatPattern = async () => {
+    setLoadingIat(true)
+    try {
+      const res = await api.loadIatPatternDemo()
+      notify('IAT-2 Choice Pattern ready', res.message, 'success')
+      setSelectedExamId(res.exam_id)
+      await refresh()
+    } catch (err) {
+      notify('Could not load IAT-2 demo', err instanceof Error ? err.message : 'Error', 'error')
+    } finally {
+      setLoadingIat(false)
+    }
+  }
+
+  // Group questions by Unit when choice_rule is active
+  const questionsByUnit: Record<string, StudentQuestionRow[]> = {}
+  for (const q of data.questions) {
+    if (!questionsByUnit[q.unit]) questionsByUnit[q.unit] = []
+    questionsByUnit[q.unit].push(q)
+  }
+
+  const getUnitActiveCombo = (unitQuestions: StudentQuestionRow[]): string[] => {
+    const letters = unitQuestions
+      .filter((q) => {
+        const t = draftReflections[q.question_db_id]?.reflection_type
+        return t && t !== 'Not attempted (Choice)'
+      })
+      .map((q) => extractSubLetter(q.question_id))
+      .sort()
+    return letters
+  }
+
+  const isValidUnitCombo = (letters: string[]): boolean => {
+    if (!choiceRule) return true
+    if (letters.length !== choiceRule.questions_per_unit) return false
+    const sorted = [...letters].sort()
+    return choiceRule.allowed_combinations.some(
+      (c) => c.length === sorted.length && [...c].sort().every((val, idx) => val === sorted[idx]),
+    )
+  }
+
+  const handleSelectCombination = (unitQuestions: StudentQuestionRow[], combo: string[]) => {
+    setDraftReflections((prev) => {
+      const next = { ...prev }
+      for (const q of unitQuestions) {
+        const letter = extractSubLetter(q.question_id)
+        const isChosen = combo.includes(letter)
+        const existing = next[q.question_db_id]
+        if (isChosen) {
+          next[q.question_db_id] = {
+            reflection_type:
+              existing?.reflection_type && existing.reflection_type !== 'Not attempted (Choice)'
+                ? existing.reflection_type
+                : 'Confident',
+            optional_comment: existing?.optional_comment || '',
+          }
+        } else {
+          next[q.question_db_id] = {
+            reflection_type: 'Not attempted (Choice)',
+            optional_comment: '',
+          }
+        }
+      }
+      return next
+    })
+  }
+
   const handleSelectTag = (questionDbId: number, type: ReflectionType) => {
     setDraftReflections((prev) => ({
       ...prev,
@@ -70,7 +147,21 @@ export function StudentDiagnosticsPage() {
     }))
   }
 
+  const invalidUnits = choiceRule
+    ? Object.entries(questionsByUnit)
+        .filter(([, uQs]) => !isValidUnitCombo(getUnitActiveCombo(uQs)))
+        .map(([unitName]) => unitName)
+    : []
+
   const handleSaveReflections = async () => {
+    if (choiceRule && invalidUnits.length > 0) {
+      notify(
+        'Invalid IAT combination',
+        `Select a valid 2-question combination for: ${invalidUnits.join(', ')}`,
+        'error',
+      )
+      return
+    }
     const items = Object.entries(draftReflections).map(([qId, val]) => ({
       question_id: Number(qId),
       reflection_type: val.reflection_type,
@@ -107,11 +198,40 @@ export function StudentDiagnosticsPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">My Diagnostics</h1>
-        <p className="mt-1 text-sm text-[#CBEFF4]">
-          Combine your 30-second post-exam reflections with question marks to uncover probable root causes.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">My Diagnostics</h1>
+          <p className="mt-1 text-sm text-[#CBEFF4]">
+            Combine your 30-second post-exam reflections with question marks to uncover probable root causes.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {data.available_exams.length > 1 && (
+            <select
+              value={data.selected_exam.id}
+              onChange={(e) => setSelectedExamId(Number(e.target.value))}
+              className="rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-2 text-xs font-medium text-[#F4FCFD]"
+            >
+              {data.available_exams.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.exam_name} · {ex.subject}
+                </option>
+              ))}
+            </select>
+          )}
+          {!hasIatExam && (
+            <button
+              type="button"
+              disabled={loadingIat}
+              onClick={handleLoadIatPattern}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#64DBE8]/55 bg-[#64DBE8]/15 px-3 py-2 text-xs font-semibold text-[#64DBE8] hover:bg-[#64DBE8]/25 disabled:opacity-50"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {loadingIat ? 'Loading IAT-2...' : 'Try IAT-2 Choice Pattern'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Step 1: Post-Exam Reflection Tapper */}
@@ -122,12 +242,14 @@ export function StudentDiagnosticsPage() {
               Post-Exam Reflections ({data.selected_exam.exam_name})
             </h2>
             <p className="text-xs text-[#B5EBF2]">
-              Tap how each question felt right after the exam—no answer-paper upload required.
+              {choiceRule
+                ? 'Select the exact 2-question combination you attempted per unit, then tag how those 2 felt.'
+                : 'Tap how each question felt right after the exam—no answer-paper upload required.'}
             </p>
           </div>
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || invalidUnits.length > 0}
             onClick={handleSaveReflections}
             className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#E04C05] disabled:opacity-50"
           >
@@ -136,56 +258,190 @@ export function StudentDiagnosticsPage() {
           </button>
         </div>
 
-        <div className="mt-5 space-y-3">
-          {data.questions.map((q) => {
-            const current = draftReflections[q.question_db_id]?.reflection_type
-            return (
-              <div
-                key={q.question_db_id}
-                className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4"
-              >
-                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone="forest">{q.question_id}</Badge>
-                      <Badge tone="mint">{q.unit}</Badge>
-                      <span className="text-sm font-semibold text-[#F4FCFD]">{q.topic}</span>
-                    </div>
-                    <p className="mt-1 text-xs text-[#F4FCFD]">{q.question_text}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <span className="text-sm font-semibold text-[#F4FCFD]">
-                      {q.marks_obtained} / {q.max_marks}
-                    </span>
-                    <p className="text-[11px] text-[#B5EBF2]">
-                      {q.marks_lost > 0 ? `-${q.marks_lost} lost` : 'Full marks'}
-                    </p>
-                  </div>
-                </div>
+        {choiceRule && (
+          <div className="mt-4 rounded-2xl border border-[#64DBE8]/55 bg-[#64DBE8]/12 p-4 text-xs text-[#F4FCFD]">
+            <p className="font-semibold text-[#64DBE8]">IAT Choice-Combination Rule Active</p>
+            <p className="mt-1 text-[#F4FCFD]">{choiceRule.instruction}</p>
+            <p className="mt-1 text-[11px] text-[#B5EBF2]">
+              Note: Combinations like (a) &amp; (b) are blocked (both are L2). Unchosen sub-questions are marked{' '}
+              <strong>Not attempted (Choice)</strong> and excluded from lost-mark diagnostics.
+            </p>
+          </div>
+        )}
 
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {REFLECTION_OPTIONS.map((opt) => {
-                    const active = current === opt
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleSelectTag(q.question_db_id, opt)}
-                        className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-                          active
-                            ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
-                            : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:border-[#FF5A0A]/40'
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    )
-                  })}
+        {choiceRule ? (
+          <div className="mt-5 space-y-6">
+            {Object.entries(questionsByUnit).map(([unitName, uQs]) => {
+              const activeCombo = getUnitActiveCombo(uQs)
+              const comboValid = isValidUnitCombo(activeCombo)
+              const roman = ['i', 'ii', 'iii', 'iv', 'v']
+              return (
+                <div key={unitName} className="space-y-3 rounded-2xl border border-[#296B8C] bg-[#184965] p-4">
+                  <div className="flex flex-col justify-between gap-2 border-b border-[#215875] pb-3 sm:flex-row sm:items-center">
+                    <div className="flex items-center gap-2">
+                      <Badge tone="forest">{unitName}</Badge>
+                      <span className="text-xs font-semibold text-[#F4FCFD]">
+                        Choose your attempted 2-question combination:
+                      </span>
+                    </div>
+                    {!comboValid && (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-[#FF8F57]">
+                        <AlertCircle className="h-3.5 w-3.5" /> Select 1 valid pair
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Combination Pills */}
+                  <div className="flex flex-wrap gap-2">
+                    {choiceRule.allowed_combinations.map((combo, idx) => {
+                      const sorted = [...combo].sort()
+                      const isSelected =
+                        sorted.length === activeCombo.length &&
+                        sorted.every((v, i) => v === activeCombo[i])
+                      return (
+                        <button
+                          key={combo.join('-')}
+                          type="button"
+                          onClick={() => handleSelectCombination(uQs, combo)}
+                          className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                            isSelected
+                              ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                              : 'border-[#296B8C] bg-[#12384E] text-[#F4FCFD] hover:border-[#64DBE8]/60'
+                          }`}
+                        >
+                          {roman[idx] || idx + 1}) ({combo[0]}) &amp; ({combo[1]})
+                        </button>
+                      )
+                    })}
+                    <span
+                      className="inline-flex items-center gap-1 rounded-xl border border-dashed border-[#FF5A0A]/55 bg-[#FF5A0A]/15 px-3 py-1.5 text-[11px] text-[#FF8F57]"
+                      title="Both (a) and (b) are L2 cognitive level, so this pair is not permitted"
+                    >
+                      <Lock className="h-3 w-3" /> (a) &amp; (b) Disallowed (L2+L2)
+                    </span>
+                  </div>
+
+                  {/* Sub-questions */}
+                  <div className="space-y-2.5 pt-1">
+                    {uQs.map((q) => {
+                      const current = draftReflections[q.question_db_id]?.reflection_type
+                      const isSkippedChoice = current === 'Not attempted (Choice)'
+                      return (
+                        <div
+                          key={q.question_db_id}
+                          className={`rounded-2xl border p-4 transition ${
+                            isSkippedChoice
+                              ? 'border-[#215875] bg-[#12384E]/60 opacity-60'
+                              : 'border-[#296B8C] bg-[#12384E]'
+                          }`}
+                        >
+                          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge tone={isSkippedChoice ? 'neutral' : 'forest'}>{q.question_id}</Badge>
+                                {q.bloom_level && <Badge tone="lavender">BL: {q.bloom_level}</Badge>}
+                                <span className="text-sm font-semibold text-[#F4FCFD]">{q.topic}</span>
+                              </div>
+                              <p className="mt-1 text-xs text-[#F4FCFD]">{q.question_text}</p>
+                            </div>
+                            <div className="shrink-0 text-right">
+                              {isSkippedChoice ? (
+                                <Badge tone="neutral">Not attempted (Choice)</Badge>
+                              ) : (
+                                <>
+                                  <span className="text-sm font-semibold text-[#F4FCFD]">
+                                    {q.marks_obtained} / {q.max_marks}
+                                  </span>
+                                  <p className="text-[11px] text-[#B5EBF2]">
+                                    {q.marks_lost > 0 ? `-${q.marks_lost} lost` : 'Full marks'}
+                                  </p>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {!isSkippedChoice && (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              {REFLECTION_OPTIONS.map((opt) => {
+                                const active = current === opt
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() => handleSelectTag(q.question_db_id, opt)}
+                                    className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                                      active
+                                        ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                                        : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:border-[#64DBE8]/60'
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {data.questions.map((q) => {
+              const current = draftReflections[q.question_db_id]?.reflection_type
+              return (
+                <div
+                  key={q.question_db_id}
+                  className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4"
+                >
+                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="forest">{q.question_id}</Badge>
+                        <Badge tone="mint">{q.unit}</Badge>
+                        {q.bloom_level && <Badge tone="lavender">BL: {q.bloom_level}</Badge>}
+                        <span className="text-sm font-semibold text-[#F4FCFD]">{q.topic}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-[#D8F6FA]">{q.question_text}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="text-sm font-semibold text-[#F4FCFD]">
+                        {q.marks_obtained} / {q.max_marks}
+                      </span>
+                      <p className="text-[11px] text-[#B5EBF2]">
+                        {q.marks_lost > 0 ? `-${q.marks_lost} lost` : 'Full marks'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {REFLECTION_OPTIONS.map((opt) => {
+                      const active = current === opt
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => handleSelectTag(q.question_db_id, opt)}
+                          className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                            active
+                              ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                              : 'border-[#296B8C] bg-[#184965] text-[#D8F6FA] hover:border-[#64DBE8]/60'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </Card>
 
       {/* Step 2: Evidence-Backed Root-Cause Cards */}
@@ -194,7 +450,7 @@ export function StudentDiagnosticsPage() {
           <div>
             <h2 className="text-lg font-semibold text-[#64DBE8]">Evidence-Backed Diagnostic Hypotheses</h2>
             <p className="text-xs text-[#CBEFF4]">
-              Presented as probable causes supported by marks, reflections, attendance, and class trends.
+              Presented as probable causes supported by marks, reflections, and class trends.
             </p>
           </div>
           <Badge tone="neutral">{data.diagnostics.length} topic(s)</Badge>
@@ -271,33 +527,6 @@ export function StudentDiagnosticsPage() {
         )}
       </div>
 
-      {/* Attendance Context */}
-      {data.attendance.length > 0 && (
-        <Card>
-          <h3 className="text-sm font-semibold text-[#F4FCFD]">Unit Attendance Context</h3>
-          <p className="mt-0.5 text-xs text-[#B5EBF2]">
-            Low attendance is surfaced only as a possible contributing factor (missed learning opportunities), never as sole proof of why marks were lost.
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {data.attendance.map((a) => (
-              <div
-                key={a.unit}
-                className="flex items-center justify-between rounded-xl border border-[#296B8C] bg-[#184965] px-3.5 py-2.5 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-[#F4FCFD]">{a.unit}</p>
-                  <p className="text-[#B5EBF2]">
-                    {a.classes_attended}/{a.classes_held} classes
-                  </p>
-                </div>
-                <Badge tone={a.percentage < 75 ? 'coral' : 'mint'}>
-                  <CheckCircle2 className="h-3 w-3" /> {a.percentage}%
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
     </div>
   )
 }

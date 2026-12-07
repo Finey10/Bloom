@@ -1,10 +1,10 @@
+import json
 from io import BytesIO
 from pathlib import Path
 import pandas as pd
 from sqlalchemy.orm import Session
 
 from app.models.models import (
-    Attendance,
     Diagnostic,
     Exam,
     Faculty,
@@ -75,17 +75,6 @@ SYNTHETIC_MARKS_MATRIX = {
     "S016": [6, 5, 5, 5, 5, 4, 4, 5],  # 39/50 — High performer
     "S017": [4, 5, 3, 4, 2, 2, 3, 3],  # 26/50 — Unit 3 gap
     "S018": [5, 4, 4, 4, 3, 2, 4, 3],  # 29/50 — Unit 3 gap
-}
-
-# Attendance out of 12 classes per unit
-SYNTHETIC_ATTENDANCE = {
-    "S001": {"Unit 1": 11, "Unit 2": 8, "Unit 3": 10, "Unit 4": 11},
-    "S003": {"Unit 1": 9, "Unit 2": 7, "Unit 3": 8, "Unit 4": 9},
-    "S005": {"Unit 1": 11, "Unit 2": 10, "Unit 3": 8, "Unit 4": 10},
-    "S007": {"Unit 1": 8, "Unit 2": 7, "Unit 3": 7, "Unit 4": 8},
-    "S009": {"Unit 1": 10, "Unit 2": 8, "Unit 3": 9, "Unit 4": 10},
-    "S011": {"Unit 1": 9, "Unit 2": 8, "Unit 3": 7, "Unit 4": 9},
-    "S015": {"Unit 1": 10, "Unit 2": 10, "Unit 3": 8, "Unit 4": 10},
 }
 
 SYNTHETIC_REFLECTIONS = {
@@ -188,23 +177,9 @@ def build_sample_workbook_bytes() -> bytes:
                 }
             )
 
-    att_records = []
-    for sid, _ in SYNTHETIC_STUDENTS:
-        custom = SYNTHETIC_ATTENDANCE.get(sid, {})
-        for unit in ["Unit 1", "Unit 2", "Unit 3", "Unit 4"]:
-            att_records.append(
-                {
-                    "student_id": sid,
-                    "unit": unit,
-                    "classes_held": 12,
-                    "classes_attended": custom.get(unit, 11),
-                }
-            )
-
     buf = BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
         pd.DataFrame(marks_records).to_excel(writer, sheet_name="Marks", index=False)
-        pd.DataFrame(att_records).to_excel(writer, sheet_name="Attendance", index=False)
     buf.seek(0)
     return buf.getvalue()
 
@@ -212,7 +187,11 @@ def build_sample_workbook_bytes() -> bytes:
 def ensure_sample_excel_file_exists() -> Path:
     sample_path = Path(__file__).resolve().parents[3] / "sample_data" / "demo_marks.xlsx"
     sample_path.parent.mkdir(parents=True, exist_ok=True)
-    sample_path.write_bytes(build_sample_workbook_bytes())
+    try:
+        sample_path.write_bytes(build_sample_workbook_bytes())
+    except PermissionError:
+        # File may be open in Excel during a demo; keep existing file without crashing startup/reset
+        pass
     return sample_path
 
 
@@ -225,7 +204,6 @@ def seed_demo_data(db: Session, reset: bool = False) -> dict:
         db.query(Diagnostic).delete()
         db.query(Reflection).delete()
         db.query(Marks).delete()
-        db.query(Attendance).delete()
         db.query(Question).delete()
         db.query(Exam).delete()
         db.query(Student).delete()
@@ -286,5 +264,113 @@ def seed_demo_data(db: Session, reset: bool = False) -> dict:
         "seeded": True,
         "exam_id": exam_id,
         "students": upload_result["students_count"],
+        "diagnostics_generated": diag_count,
+    }
+
+
+IAT2_CHOICE_RULE = {
+    "questions_per_unit": 2,
+    "allowed_combinations": [["a", "c"], ["a", "d"], ["b", "c"], ["b", "d"], ["c", "d"]],
+    "instruction": (
+        "For each of Unit II and III, answer any TWO sub-questions by selecting ONE combination: "
+        "i) (a) & (c), ii) (a) & (d), iii) (b) & (c), iv) (b) & (d), v) (c) & (d)."
+    ),
+}
+
+IAT2_QUESTIONS = [
+    ("1a", "Compare IaaS, PaaS, and SaaS cloud service models with real deployment examples.", "Unit II", "Cloud Service Models", "L2", 10),
+    ("1b", "Distinguish between public, private, hybrid, and community cloud infrastructures.", "Unit II", "Cloud Deployment Models", "L2", 10),
+    ("1c", "Analyze Type-1 vs Type-2 virtualization hypervisors for multi-tenant isolation.", "Unit II", "Virtualization & Hypervisors", "L4", 10),
+    ("1d", "Analyze cloud security controls and resource management techniques under burst loads.", "Unit II", "Cloud Security & Resource Management", "L4", 10),
+    ("2a", "Explain Google Cloud Compute Engine, GKE, and Cloud Run selection criteria.", "Unit III", "GCP Compute Platforms", "L2", 10),
+    ("2b", "Describe GCP Cloud Storage classes, VPC subnets, and Cloud Load Balancing.", "Unit III", "GCP Storage & Networking", "L2", 10),
+    ("2c", "Analyze instance group autoscaling, quotas, and resource hierarchy in GCP.", "Unit III", "GCP Resource Management & Autoscaling", "L4", 10),
+    ("2d", "Analyze a fault-tolerant multi-region architecture using GCP managed services.", "Unit III", "Cloud-Native GCP Architecture", "L4", 10),
+]
+
+
+def seed_iat_pattern_exam(db: Session) -> dict:
+    """Seeds PESCE IAT-2 Cloud Computing Platform (P24CS5043) with combination-choice rules."""
+    if db.query(Student).count() == 0:
+        seed_demo_data(db, reset=False)
+
+    exam_name = "IAT-2 (Choice-Pattern Demo)"
+    subject = "Cloud Computing Platform (P24CS5043)"
+    class_name = "CSE-5A (Synthetic Demo)"
+
+    existing = (
+        db.query(Exam)
+        .filter(Exam.exam_name == exam_name, Exam.subject == subject, Exam.class_name == class_name)
+        .first()
+    )
+    if existing:
+        return {"exam_id": existing.id, "already_exists": True}
+
+    exam = Exam(
+        exam_name=exam_name,
+        subject=subject,
+        class_name=class_name,
+        exam_date="2026-11-25",
+        is_synthetic_demo=True,
+        choice_rule_json=json.dumps(IAT2_CHOICE_RULE),
+    )
+    db.add(exam)
+    db.flush()
+
+    q_map: dict[str, Question] = {}
+    for qid, qtext, unit, topic, bl, max_m in IAT2_QUESTIONS:
+        q = Question(
+            exam_id=exam.id,
+            question_id=qid,
+            question_text=qtext,
+            unit=unit,
+            topic=topic,
+            bloom_level=bl,
+            max_marks=max_m,
+        )
+        db.add(q)
+        db.flush()
+        q_map[qid] = q
+
+    students = db.query(Student).order_by(Student.student_id).all()
+    combos = [["a", "c"], ["a", "d"], ["b", "c"], ["b", "d"], ["c", "d"]]
+
+    for idx, stu in enumerate(students):
+        u2_choice = combos[idx % len(combos)] if idx > 0 else ["a", "c"]
+        u3_choice = combos[(idx + 1) % len(combos)] if idx > 0 else ["b", "d"]
+        chosen_qids = {f"1{c}" for c in u2_choice} | {f"2{c}" for c in u3_choice}
+
+        for qid, q_obj in q_map.items():
+            if qid not in chosen_qids:
+                db.add(Marks(student_id=stu.id, question_id=q_obj.id, marks_obtained=0, max_marks=10))
+                db.add(
+                    Reflection(
+                        student_id=stu.id,
+                        question_id=q_obj.id,
+                        reflection_type="Not attempted (Choice)",
+                    )
+                )
+            else:
+                # Realistic marks: L4 questions (c/d) tend to score lower (~4-6/10) than L2 (a/b ~7-9/10)
+                is_l4 = q_obj.bloom_level == "L4"
+                if stu.student_id == "S001":
+                    score_val = 8 if qid == "1a" else 4 if qid == "1c" else 7 if qid == "2b" else 3
+                    refl_val = (
+                        "Confident"
+                        if qid in ("1a", "1c")
+                        else "Unsure" if qid == "2b" else "Ran out of time"
+                    )
+                else:
+                    score_val = (4 + (idx % 4)) if is_l4 else (6 + (idx % 4))
+                    refl_val = "Confident" if (is_l4 and score_val <= 5) else ("Unsure" if score_val <= 6 else "Confident")
+                db.add(Marks(student_id=stu.id, question_id=q_obj.id, marks_obtained=score_val, max_marks=10))
+                db.add(Reflection(student_id=stu.id, question_id=q_obj.id, reflection_type=refl_val))
+
+    db.commit()
+    diag_count = run_diagnostics_for_exam(db, exam.id)
+    return {
+        "exam_id": exam.id,
+        "already_exists": False,
+        "students": len(students),
         "diagnostics_generated": diag_count,
     }

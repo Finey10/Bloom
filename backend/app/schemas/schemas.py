@@ -8,12 +8,15 @@ ReflectionType = Literal[
     "Unsure",
     "Ran out of time",
     "Could not recall the concept",
+    "Not attempted (Choice)",
 ]
 
 
 class HealthResponse(BaseModel):
     status: str
     app: str
+    ai_provider: str
+    ai_configured: bool
     gemini_configured: bool
 
 

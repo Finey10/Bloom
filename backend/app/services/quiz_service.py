@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.models import Diagnostic, Exam, Question, Quiz, QuizAttempt, Student
-from app.services.ai_service import generate_quiz_with_gemini
+from app.services.ai_service import generate_quiz_with_ai
 
 
 # Rich local topic-tagged question bank (8+ questions per topic so 3 diagnostic + 5 recovery are strictly distinct)
@@ -931,7 +931,7 @@ def generate_assessment(
         except Exception:
             pass
 
-    ai_questions = generate_quiz_with_gemini(
+    ai_questions, ai_source = generate_quiz_with_ai(
         subject=subject,
         topic=topic,
         count=count,
@@ -942,7 +942,7 @@ def generate_assessment(
 
     if ai_questions:
         questions = ai_questions
-        source = "gemini"
+        source = ai_source
     else:
         questions = _select_local_questions(
             topic=topic,

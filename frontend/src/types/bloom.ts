@@ -5,6 +5,13 @@ export type ReflectionType =
   | 'Unsure'
   | 'Ran out of time'
   | 'Could not recall the concept'
+  | 'Not attempted (Choice)'
+
+export interface ChoiceRule {
+  questions_per_unit: number
+  allowed_combinations: string[][]
+  instruction: string
+}
 
 export interface StudentSummary {
   id: number
@@ -20,6 +27,7 @@ export interface ExamItem {
   class_name: string
   exam_date?: string | null
   is_synthetic_demo: boolean
+  choice_rule?: ChoiceRule | null
   student_count?: number
   question_count?: number
   total_max_marks?: number
@@ -32,6 +40,7 @@ export interface StudentQuestionRow {
   question_text: string
   unit: string
   topic: string
+  bloom_level?: string | null
   marks_obtained: number
   max_marks: number
   marks_lost: number
@@ -111,13 +120,6 @@ export interface ProgressComparison {
   improvement_pp: number | null
 }
 
-export interface AttendanceItem {
-  unit: string
-  classes_held: number
-  classes_attended: number
-  percentage: number
-}
-
 export interface StudentDashboardData {
   student: StudentSummary
   has_data: boolean
@@ -142,7 +144,6 @@ export interface StudentDashboardData {
   recovery_plans: RecoveryPlanItem[]
   assessments: AssessmentSummary[]
   progress_comparisons: ProgressComparison[]
-  attendance: AttendanceItem[]
 }
 
 export interface QuizQuestionClient {

@@ -221,3 +221,107 @@ def test_full_diagnose_validate_recover_verify_cycle(client):
     hod_mon = client.get("/api/faculty/student-monitoring?hod_anonymized=true").json()
     assert hod_mon["rows"][0]["student_id"].startswith("ANON-")
     assert "Anonymized" in hod_mon["rows"][0]["student_name"]
+
+
+def test_iat_choice_combination_rule(client):
+    load_res = client.post("/api/demo/load-iat-pattern")
+    assert load_res.status_code == 200
+    iat_exam_id = load_res.json()["exam_id"]
+
+    dash = client.get(f"/api/students/S001/dashboard?exam_id={iat_exam_id}").json()
+    assert dash["selected_exam"]["choice_rule"] is not None
+    # S001 only attempted 4 sub-questions (2 in Unit II + 2 in Unit III, 10 marks each = 40 max)
+    assert dash["performance"]["total_max"] == 40.0
+    assert dash["performance"]["total_obtained"] == 22.0
+
+    q_by_id = {q["question_id"]: q["question_db_id"] for q in dash["questions"]}
+
+    # Invalid Unit II combination (a) & (b) must be rejected
+    bad_res = client.post(
+        "/api/students/S001/reflections",
+        json={
+            "exam_id": iat_exam_id,
+            "reflections": [
+                {"question_id": q_by_id["1a"], "reflection_type": "Confident"},
+                {"question_id": q_by_id["1b"], "reflection_type": "Unsure"},
+                {"question_id": q_by_id["1c"], "reflection_type": "Not attempted (Choice)"},
+                {"question_id": q_by_id["1d"], "reflection_type": "Not attempted (Choice)"},
+            ],
+        },
+    )
+    assert bad_res.status_code == 400
+    assert "Invalid question combination" in bad_res.json()["detail"]
+
+    # Valid Unit II combination (b) & (d) must succeed
+    good_res = client.post(
+        "/api/students/S001/reflections",
+        json={
+            "exam_id": iat_exam_id,
+            "reflections": [
+                {"question_id": q_by_id["1a"], "reflection_type": "Not attempted (Choice)"},
+                {"question_id": q_by_id["1b"], "reflection_type": "Confident"},
+                {"question_id": q_by_id["1c"], "reflection_type": "Not attempted (Choice)"},
+                {"question_id": q_by_id["1d"], "reflection_type": "Unsure"},
+            ],
+        },
+    )
+    assert good_res.status_code == 200
+
+
+def test_groq_provider_with_mock_and_no_pii(client, monkeypatch):
+    import json
+    from app.core.config import settings
+    from app.services import ai_service
+
+    captured_prompts = []
+
+    class DummyResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "questions": [
+                                        {
+                                            "question": f"Groq Q{i}",
+                                            "options": ["A", "B", "C", "D"],
+                                            "correct_index": 0,
+                                            "explanation": "Explanation.",
+                                            "difficulty": "Medium",
+                                        }
+                                        for i in range(1, 4)
+                                    ]
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        assert "api.groq.com" in url
+        captured_prompts.append(str(json))
+        return DummyResp()
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(ai_service.httpx, "post", fake_post)
+
+    health = client.get("/api/health").json()
+    assert health["ai_provider"] == "groq"
+    assert health["ai_configured"] is True
+
+    res = client.post(
+        "/api/assessments/generate",
+        json={"student_id": "S001", "topic": "Deadlock Prevention", "quiz_type": "diagnostic"},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["source"] == "groq"
+    assert data["question_count"] == 3
+    assert "Aarav" not in captured_prompts[0]
+    assert "S001" not in captured_prompts[0]

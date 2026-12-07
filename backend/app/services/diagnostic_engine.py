@@ -2,7 +2,7 @@ from collections import defaultdict
 from typing import Any, Optional
 from sqlalchemy.orm import Session
 
-from app.models.models import Attendance, Diagnostic, Exam, Marks, Question, Reflection, Student
+from app.models.models import Diagnostic, Exam, Marks, Question, Reflection, Student
 
 
 def compute_class_question_stats(db: Session, exam_id: int) -> dict[int, dict[str, Any]]:
@@ -10,7 +10,17 @@ def compute_class_question_stats(db: Session, exam_id: int) -> dict[int, dict[st
     stats: dict[int, dict[str, Any]] = {}
     for q in questions:
         q_marks = db.query(Marks).filter(Marks.question_id == q.id).all()
-        if not q_marks:
+        not_attempted_students = {
+            r.student_id
+            for r in db.query(Reflection)
+            .filter(
+                Reflection.question_id == q.id,
+                Reflection.reflection_type == "Not attempted (Choice)",
+            )
+            .all()
+        }
+        attempted_marks = [m for m in q_marks if m.student_id not in not_attempted_students]
+        if not attempted_marks:
             stats[q.id] = {
                 "question_id": q.question_id,
                 "avg_pct": 100.0,
@@ -19,7 +29,10 @@ def compute_class_question_stats(db: Session, exam_id: int) -> dict[int, dict[st
                 "student_count": 0,
             }
             continue
-        pcts = [(m.marks_obtained / m.max_marks) * 100.0 if m.max_marks > 0 else 0.0 for m in q_marks]
+        pcts = [
+            (m.marks_obtained / m.max_marks) * 100.0 if m.max_marks > 0 else 0.0
+            for m in attempted_marks
+        ]
         avg_pct = sum(pcts) / len(pcts)
         struggling = sum(1 for p in pcts if p < 65.0)
         stats[q.id] = {
@@ -66,10 +79,6 @@ def run_diagnostics_for_student_exam(
         .filter(Reflection.student_id == student.id, Reflection.question_id.in_(q_ids))
         .all()
     }
-    att_by_unit = {
-        a.unit: a
-        for a in db.query(Attendance).filter(Attendance.student_id == student.id).all()
-    }
 
     # Preserve existing diagnostic status (e.g., resolved/refined) by topic if applicable
     existing_diags = (
@@ -92,10 +101,13 @@ def run_diagnostics_for_student_exam(
         .all()
     }
 
-    # Group marks & reflections by (unit, topic)
+    # Group attempted marks & reflections by (unit, topic), skipping unchosen optional sub-questions
     topic_buckets: dict[tuple[str, str], list[Question]] = defaultdict(list)
     for q in questions:
         if q.id in marks_by_qid:
+            refl = refl_by_qid.get(q.id)
+            if refl and refl.reflection_type == "Not attempted (Choice)":
+                continue
             topic_buckets[(q.unit, q.topic)].append(q)
 
     generated: list[Diagnostic] = []
@@ -124,16 +136,7 @@ def run_diagnostics_for_student_exam(
         refl_types = [r.reflection_type for r in topic_reflections]
         has_reflection = len(refl_types) > 0
 
-        # Check attendance for this unit
-        att = att_by_unit.get(unit)
-        att_pct = (
-            round((att.classes_attended / att.classes_held) * 100.0, 1)
-            if att and att.classes_held > 0
-            else None
-        )
-        low_attendance = att_pct is not None and att_pct < 75.0 and score_pct < 70.0
-
-        # Determine dominant suspected cause using Rules A–F
+        # Determine dominant suspected cause using Rules A–E
         signals = 0
         cause_parts: list[str] = []
         evidence_parts: list[str] = [
@@ -222,16 +225,6 @@ def run_diagnostics_for_student_exam(
             evidence_parts.append(class_evidence_str)
             if len(cause_parts) == 1 and "Unexplained" in cause_parts[0]:
                 cause_parts[0] = "Class-wide topic difficulty or potentially unclear question"
-
-        # RULE F: Attendance coincidence (explicitly framed as contributing factor, not direct cause)
-        if low_attendance and att is not None:
-            signals += 1
-            att_note = (
-                f"Attendance in {unit} was {att.classes_attended}/{att.classes_held} ({att_pct:.0f}%), which may have reduced exposure to key explanations (missed learning opportunities)."
-            )
-            evidence_parts.append(att_note)
-            if "Missed learning opportunities" not in cause_parts:
-                cause_parts.append("Missed learning opportunities")
 
         suspected_cause = " + ".join(cause_parts[:2])
         confidence_level = _evidence_level(signals, loss_pct, has_reflection)

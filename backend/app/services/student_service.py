@@ -5,7 +5,6 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.models import (
-    Attendance,
     Diagnostic,
     Exam,
     Marks,
@@ -49,7 +48,6 @@ def get_student_dashboard_data(
             "recovery_plans": [],
             "assessments": [],
             "progress_comparisons": [],
-            "attendance": [],
         }
 
     q_ids = [m.question_id for m in student_marks]
@@ -83,11 +81,22 @@ def get_student_dashboard_data(
         .all()
     }
 
-    # Class average for this exam
+    # Class average for this exam (exclude unattempted optional sub-questions)
     all_exam_marks = db.query(Marks).filter(Marks.question_id.in_(eq_ids)).all()
+    all_not_attempted = {
+        (r.student_id, r.question_id)
+        for r in db.query(Reflection)
+        .filter(
+            Reflection.question_id.in_(eq_ids),
+            Reflection.reflection_type == "Not attempted (Choice)",
+        )
+        .all()
+    }
     class_stu_totals = defaultdict(float)
     class_stu_max = defaultdict(float)
     for m in all_exam_marks:
+        if (m.student_id, m.question_id) in all_not_attempted:
+            continue
         class_stu_totals[m.student_id] += m.marks_obtained
         class_stu_max[m.student_id] += m.max_marks
     class_pcts = [
@@ -97,9 +106,15 @@ def get_student_dashboard_data(
     ]
     class_average_pct = round(sum(class_pcts) / len(class_pcts), 1) if class_pcts else 0.0
 
-    # Student performance
-    total_got = round(sum(marks_by_qid[q.id].marks_obtained for q in exam_questions if q.id in marks_by_qid), 1)
-    total_max = round(sum(marks_by_qid[q.id].max_marks for q in exam_questions if q.id in marks_by_qid), 1)
+    # Student performance (only count attempted questions when choice rules exclude sub-questions)
+    attempted_questions = [
+        q
+        for q in exam_questions
+        if q.id in marks_by_qid
+        and not (refl_by_qid.get(q.id) and refl_by_qid[q.id].reflection_type == "Not attempted (Choice)")
+    ]
+    total_got = round(sum(marks_by_qid[q.id].marks_obtained for q in attempted_questions), 1)
+    total_max = round(sum(marks_by_qid[q.id].max_marks for q in attempted_questions), 1)
     marks_lost = round(total_max - total_got, 1)
     score_pct = round((total_got / total_max) * 100.0, 1) if total_max > 0 else 0.0
 
@@ -111,8 +126,10 @@ def get_student_dashboard_data(
         if not m:
             continue
         r = refl_by_qid.get(q.id)
-        unit_got[q.unit] += m.marks_obtained
-        unit_max[q.unit] += m.max_marks
+        is_not_attempted = bool(r and r.reflection_type == "Not attempted (Choice)")
+        if not is_not_attempted:
+            unit_got[q.unit] += m.marks_obtained
+            unit_max[q.unit] += m.max_marks
         q_pct = round((m.marks_obtained / m.max_marks) * 100.0, 1) if m.max_marks > 0 else 0.0
         question_rows.append(
             {
@@ -121,9 +138,10 @@ def get_student_dashboard_data(
                 "question_text": q.question_text,
                 "unit": q.unit,
                 "topic": q.topic,
+                "bloom_level": q.bloom_level,
                 "marks_obtained": m.marks_obtained,
                 "max_marks": m.max_marks,
-                "marks_lost": round(m.max_marks - m.marks_obtained, 1),
+                "marks_lost": 0.0 if is_not_attempted else round(m.max_marks - m.marks_obtained, 1),
                 "percentage": q_pct,
                 "reflection_type": r.reflection_type if r else None,
                 "optional_comment": r.optional_comment if r else None,
@@ -258,26 +276,15 @@ def get_student_dashboard_data(
             }
         )
 
-    att_records = (
-        db.query(Attendance)
-        .filter(Attendance.student_id == student.id)
-        .order_by(Attendance.unit)
-        .all()
-    )
-    attendance_list = [
-        {
-            "unit": a.unit,
-            "classes_held": a.classes_held,
-            "classes_attended": a.classes_attended,
-            "percentage": round((a.classes_attended / a.classes_held) * 100.0, 1) if a.classes_held > 0 else 0.0,
-        }
-        for a in att_records
-    ]
-
     latest_improvement = next(
         (c["improvement_pp"] for c in progress_comparisons if c["improvement_pp"] is not None),
         None,
     )
+
+    try:
+        choice_rule = json.loads(target_exam.choice_rule_json) if target_exam.choice_rule_json else None
+    except Exception:
+        choice_rule = None
 
     return {
         "student": {
@@ -304,6 +311,7 @@ def get_student_dashboard_data(
             "class_name": target_exam.class_name,
             "exam_date": target_exam.exam_date,
             "is_synthetic_demo": target_exam.is_synthetic_demo,
+            "choice_rule": choice_rule,
         },
         "performance": {
             "total_obtained": total_got,
@@ -324,7 +332,6 @@ def get_student_dashboard_data(
         "recovery_plans": serialized_plans,
         "assessments": assessments,
         "progress_comparisons": progress_comparisons,
-        "attendance": attendance_list,
     }
 
 
@@ -339,11 +346,63 @@ def save_student_reflections(
         raise HTTPException(status_code=404, detail=f"Student '{student_id_str}' not found.")
 
     affected_exam_ids: set[int] = set()
+    question_objs: dict[int, Question] = {}
     for item in reflections_input:
         q = db.query(Question).filter(Question.id == item["question_id"]).first()
         if not q:
             raise HTTPException(status_code=404, detail=f"Question {item['question_id']} not found.")
+        question_objs[q.id] = q
         affected_exam_ids.add(q.exam_id)
+
+    # Validate combination choice rules (e.g., PESCE IAT-2: answer exactly 2 sub-questions per unit
+    # matching (a)&(c), (a)&(d), (b)&(c), (b)&(d), or (c)&(d))
+    submitted_map = {item["question_id"]: item["reflection_type"] for item in reflections_input}
+    for eid in affected_exam_ids:
+        ex = db.query(Exam).filter(Exam.id == eid).first()
+        if not ex or not ex.choice_rule_json:
+            continue
+        try:
+            rule = json.loads(ex.choice_rule_json)
+        except Exception:
+            continue
+        allowed_combos = [sorted(c) for c in rule.get("allowed_combinations", [])]
+        req_count = int(rule.get("questions_per_unit", 2))
+        if not allowed_combos:
+            continue
+
+        ex_questions = db.query(Question).filter(Question.exam_id == eid).all()
+        existing_refls = {
+            r.question_id: r.reflection_type
+            for r in db.query(Reflection)
+            .filter(Reflection.student_id == student.id, Reflection.question_id.in_([q.id for q in ex_questions]))
+            .all()
+        }
+        units_questions: dict[str, list[Question]] = defaultdict(list)
+        for q in ex_questions:
+            units_questions[q.unit].append(q)
+
+        for unit_name, u_qs in units_questions.items():
+            # Only validate units touched by this submission
+            if not any(q.id in submitted_map for q in u_qs):
+                continue
+            attempted_letters: list[str] = []
+            for q in u_qs:
+                rtype = submitted_map.get(q.id, existing_refls.get(q.id))
+                if rtype and rtype != "Not attempted (Choice)":
+                    letter = "".join(ch for ch in q.question_id.lower() if ch.isalpha())
+                    attempted_letters.append(letter[-1] if letter else q.question_id.lower())
+            if len(attempted_letters) != req_count or sorted(attempted_letters) not in allowed_combos:
+                combo_labels = ", ".join(f"({c[0]}) & ({c[1]})" for c in allowed_combos)
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"Invalid question combination in {unit_name}: selected {attempted_letters or 'none'}. "
+                        f"Per exam rules, select exactly {req_count} sub-questions matching one of: {combo_labels}."
+                    ),
+                )
+
+    for item in reflections_input:
+        q = question_objs[item["question_id"]]
         existing = (
             db.query(Reflection)
             .filter(Reflection.student_id == student.id, Reflection.question_id == q.id)
