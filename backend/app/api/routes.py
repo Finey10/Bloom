@@ -15,11 +15,12 @@ from app.schemas.schemas import (
     RecoveryTestGenerateRequest,
     ReflectionSubmitRequest,
 )
+from app.services.ai_service import get_active_ai_provider
 from app.services.analytics_service import (
     get_faculty_overview_and_analytics,
     get_student_monitoring_table,
 )
-from app.services.demo_seed import build_sample_workbook_bytes, seed_demo_data
+from app.services.demo_seed import build_sample_workbook_bytes, seed_demo_data, seed_iat_pattern_exam
 from app.services.diagnostic_engine import run_diagnostics_for_exam
 from app.services.excel_service import parse_and_import_excel
 from app.services.quiz_service import (
@@ -39,9 +40,12 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health", response_model=HealthResponse, tags=["General"])
 def health_check():
+    provider = get_active_ai_provider()
     return HealthResponse(
         status="ok",
         app="Bloom Academic Recovery & Learning Intelligence",
+        ai_provider=provider,
+        ai_configured=provider != "local_bank",
         gemini_configured=bool(settings.GEMINI_API_KEY),
     )
 
@@ -60,6 +64,15 @@ def download_sample_template():
 def reset_demo_data(db: Session = Depends(get_db)):
     result = seed_demo_data(db, reset=True)
     return {"message": "Synthetic demo dataset reset cleanly.", **result}
+
+
+@router.post("/demo/load-iat-pattern", tags=["Data & Demo"])
+def load_iat_pattern_demo(db: Session = Depends(get_db)):
+    result = seed_iat_pattern_exam(db)
+    return {
+        "message": "Loaded IAT-2 Cloud Computing Platform (P24CS5043) choice-combination demo.",
+        **result,
+    }
 
 
 @router.post("/exams/upload", tags=["Data & Demo"])

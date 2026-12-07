@@ -4,7 +4,7 @@ import pandas as pd
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.models.models import Attendance, Exam, Marks, Question, Student
+from app.models.models import Exam, Marks, Question, Student
 
 
 MANDATORY_MARKS_COLUMNS = [
@@ -18,13 +18,6 @@ MANDATORY_MARKS_COLUMNS = [
     "topic",
     "max_marks",
     "marks_obtained",
-]
-
-OPTIONAL_ATTENDANCE_COLUMNS = [
-    "student_id",
-    "unit",
-    "classes_held",
-    "classes_attended",
 ]
 
 
@@ -182,54 +175,6 @@ def parse_and_import_excel(
             }
         )
 
-    # Parse optional Attendance worksheet if present
-    attendance_rows: list[dict[str, Any]] = []
-    att_sheet_name = next(
-        (s for s in excel_file.sheet_names if s.strip().lower() == "attendance"),
-        None,
-    )
-    if att_sheet_name:
-        att_df = pd.read_excel(excel_file, sheet_name=att_sheet_name)
-        att_df.columns = [_normalize_col(c) for c in att_df.columns]
-        att_df = att_df.dropna(how="all").reset_index(drop=True)
-        missing_att = [c for c in OPTIONAL_ATTENDANCE_COLUMNS if c not in att_df.columns]
-        if missing_att:
-            errors.append(
-                f"Attendance sheet '{att_sheet_name}' missing columns: {', '.join(missing_att)}"
-            )
-        else:
-            seen_att: set[tuple[str, str]] = set()
-            for idx, row in att_df.iterrows():
-                row_num = idx + 2
-                if any(pd.isna(row[c]) or str(row[c]).strip() == "" for c in OPTIONAL_ATTENDANCE_COLUMNS):
-                    errors.append(f"Attendance row {row_num}: empty required cell.")
-                    continue
-                s_id = str(row["student_id"]).strip()
-                u = str(row["unit"]).strip()
-                try:
-                    held = int(float(row["classes_held"]))
-                    attended = int(float(row["classes_attended"]))
-                except (ValueError, TypeError):
-                    errors.append(f"Attendance row {row_num}: classes_held and classes_attended must be numeric.")
-                    continue
-                if held <= 0 or attended < 0 or attended > held:
-                    errors.append(
-                        f"Attendance row {row_num}: invalid counts ({attended}/{held})."
-                    )
-                    continue
-                if (s_id, u) in seen_att:
-                    errors.append(f"Attendance row {row_num}: duplicate record for ({s_id}, {u}).")
-                    continue
-                seen_att.add((s_id, u))
-                attendance_rows.append(
-                    {
-                        "student_id": s_id,
-                        "unit": u,
-                        "classes_held": held,
-                        "classes_attended": attended,
-                    }
-                )
-
     if errors:
         raise HTTPException(
             status_code=400,
@@ -335,32 +280,6 @@ def parse_and_import_excel(
                 )
         created_or_updated_exams.append(exam)
 
-    # Upsert optional attendance records
-    for att in attendance_rows:
-        stu = student_cache.get(att["student_id"])
-        if not stu:
-            warnings.append(
-                f"Attendance row skipped: student_id '{att['student_id']}' not found in marks."
-            )
-            continue
-        existing_att = (
-            db.query(Attendance)
-            .filter(Attendance.student_id == stu.id, Attendance.unit == att["unit"])
-            .first()
-        )
-        if existing_att:
-            existing_att.classes_held = att["classes_held"]
-            existing_att.classes_attended = att["classes_attended"]
-        else:
-            db.add(
-                Attendance(
-                    student_id=stu.id,
-                    unit=att["unit"],
-                    classes_held=att["classes_held"],
-                    classes_attended=att["classes_attended"],
-                )
-            )
-
     db.commit()
     for ex in created_or_updated_exams:
         db.refresh(ex)
@@ -378,6 +297,5 @@ def parse_and_import_excel(
         ],
         "rows_processed": len(parsed_rows),
         "students_count": len({r["student_id"] for r in parsed_rows}),
-        "attendance_rows_processed": len(attendance_rows),
         "warnings": warnings,
     }

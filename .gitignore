@@ -12,6 +12,9 @@ node_modules/
 dist/
 .vite/
 
+# Office temporary lock files
+~$*
+
 # Environment
 .env
 .env.*

@@ -10,7 +10,7 @@ An academic recovery and learning intelligence platform that turns existing ques
 
 - **Frontend (`bloom/frontend`)**: React 19 + TypeScript + Vite + Tailwind CSS v4 + Recharts + Lucide Icons.
 - **Backend (`bloom/backend`)**: Python 3.11 + FastAPI + SQLAlchemy + SQLite + Pandas + OpenPyXL + Pydantic.
-- **Optional AI (`ai_service.py`)**: Backend-only `google-genai` Gemini integration (never exposes API keys to the frontend and never sends student PII). Works 100% offline using deterministic diagnostic rules, curated topic-tagged question banks, and structured recovery plan templates.
+- **Optional AI (`ai_service.py`)**: Backend-only **Groq API** integration (`GROQ_API_KEY`, default model `llama-3.3-70b-versatile`) with optional Gemini fallback—never exposes API keys to the frontend and never sends student PII. Works 100% offline using deterministic diagnostic rules, curated topic-tagged question banks, and structured recovery plan templates.
 
 ### Folder Structure
 
@@ -84,7 +84,7 @@ Open `http://localhost:5173`.
 
 > **Note:** Bloom uses a **demo role switcher and Student ID selector** for hackathon demonstration. It is not production authentication.
 
-- **Preconfigured Demo Student ID:** `S001` (`Aarav Sharma`) — pre-seeded with marks across 4 units, Unit 2 attendance dip, and sample post-exam reflections.
+- **Preconfigured Demo Student ID:** `S001` (`Aarav Sharma`) — pre-seeded with marks across 4 units and sample post-exam reflections.
 - **Faculty Portal:** Switch via the top navbar or Landing Page. Toggle **HOD Anonymized** mode in the top bar/filter bar to inspect anonymized aggregate data.
 - **Reset Demo Data:** Available in `Faculty Portal → Upload Results → Reset Demo Data` (or `POST /api/demo/reset`).
 
@@ -94,8 +94,6 @@ Open `http://localhost:5173`.
 
 - **Marks Sheet** (mandatory columns):
   `student_id`, `student_name`, `class_name`, `exam_name`, `question_id`, `question_text`, `unit`, `topic`, `max_marks`, `marks_obtained`
-- **Attendance Sheet** (optional):
-  `student_id`, `unit`, `classes_held`, `classes_attended`
 
 Download the ready-to-use workbook from **Faculty Portal → Upload Results → Download Sample Template** (`GET /api/demo/sample-template`).
 

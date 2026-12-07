@@ -6,6 +6,7 @@ import {
   Bell,
   BookCheck,
   Brain,
+  Calculator,
   CheckSquare,
   ChevronDown,
   ClipboardCheck,
@@ -32,6 +33,7 @@ const STUDENT_NAV = [
   { to: '/student/recovery-plan', label: 'Recovery Plan', icon: CheckSquare },
   { to: '/student/recovery-test', label: 'Recovery Test', icon: BookCheck },
   { to: '/student/progress', label: 'My Progress', icon: TrendingUp },
+  { to: '/student/engine-logic', label: 'Diagnostic Math', icon: Calculator },
 ]
 
 const FACULTY_NAV = [
@@ -41,6 +43,7 @@ const FACULTY_NAV = [
   { to: '/faculty/root-cause', label: 'Root-Cause Intelligence', icon: Compass },
   { to: '/faculty/monitoring', label: 'Student Monitoring', icon: Users },
   { to: '/faculty/recovery', label: 'Recovery Tracking', icon: Activity },
+  { to: '/faculty/engine-logic', label: 'Diagnostic Math', icon: Calculator },
 ]
 
 export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
@@ -53,7 +56,8 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
     students,
     hodAnonymized,
     setHodAnonymized,
-    geminiConfigured,
+    aiProvider,
+    aiConfigured,
   } = useDemo()
 
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -181,8 +185,12 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#7E8981]">
                       Bloom Activity
                     </span>
-                    <Badge tone={geminiConfigured ? 'mint' : 'lavender'}>
-                      {geminiConfigured ? 'Gemini Active' : 'Deterministic Engine'}
+                    <Badge tone={aiConfigured ? 'mint' : 'lavender'}>
+                      {aiProvider === 'groq'
+                        ? 'Groq AI Active'
+                        : aiProvider === 'gemini'
+                          ? 'Gemini Active'
+                          : 'Deterministic Engine'}
                     </Badge>
                   </div>
                   <div className="mt-3 space-y-2.5 text-xs">

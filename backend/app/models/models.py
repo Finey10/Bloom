@@ -53,6 +53,7 @@ class Exam(Base):
     class_name = Column(String(80), nullable=False, index=True)
     exam_date = Column(String(40), nullable=True)
     is_synthetic_demo = Column(Boolean, default=False, nullable=False)
+    choice_rule_json = Column(Text, nullable=True)
     created_at = Column(DateTime, default=utcnow, nullable=False)
 
     __table_args__ = (
@@ -72,6 +73,7 @@ class Question(Base):
     question_text = Column(Text, nullable=False)
     unit = Column(String(60), nullable=False, index=True)
     topic = Column(String(160), nullable=False, index=True)
+    bloom_level = Column(String(16), nullable=True)
     max_marks = Column(Float, nullable=False)
 
     __table_args__ = (

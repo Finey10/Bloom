@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.models import Diagnostic, Exam, Question, Quiz, QuizAttempt, RecoveryPlan, RecoveryTask, Student
-from app.services.ai_service import generate_recovery_plan_with_gemini
+from app.services.ai_service import generate_recovery_plan_with_ai
 
 
 TOPIC_PLAN_TEMPLATES: dict[str, dict[str, Any]] = {
@@ -206,7 +206,7 @@ def generate_recovery_plan(
         else None
     )
 
-    ai_plan = generate_recovery_plan_with_gemini(
+    ai_plan = generate_recovery_plan_with_ai(
         subject=subject,
         topic=topic,
         suspected_cause=suspected_cause,

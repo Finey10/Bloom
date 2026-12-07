@@ -23,6 +23,7 @@ export function UploadResultsPage() {
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [resetting, setResetting] = useState(false)
+  const [loadingIat, setLoadingIat] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
   const [exams, setExams] = useState<ExamItem[]>([])
@@ -79,6 +80,20 @@ export function UploadResultsPage() {
     }
   }
 
+  const handleLoadIatDemo = async () => {
+    setLoadingIat(true)
+    try {
+      const res = await api.loadIatPatternDemo()
+      notify('IAT-2 Choice Pattern loaded', res.message, 'success')
+      await refreshStudents()
+      await loadExams()
+    } catch (err) {
+      notify('Could not load IAT-2 demo', err instanceof Error ? err.message : 'Error', 'error')
+    } finally {
+      setLoadingIat(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -96,6 +111,15 @@ export function UploadResultsPage() {
           >
             <Download className="h-3.5 w-3.5" /> Download Sample Template
           </a>
+          <button
+            type="button"
+            disabled={loadingIat}
+            onClick={handleLoadIatDemo}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#243B32]/25 bg-[#E7F0E7] px-3.5 py-2 text-xs font-semibold text-[#243B32] hover:bg-[#D8E8D8] disabled:opacity-50"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            {loadingIat ? 'Loading IAT-2...' : 'Load IAT-2 Choice Pattern'}
+          </button>
           <button
             type="button"
             disabled={resetting}
@@ -136,7 +160,7 @@ export function UploadResultsPage() {
                   {file ? file.name : 'Click to select an Excel workbook'}
                 </span>
                 <span className="mt-1 text-xs text-[#7E8981]">
-                  Supports Marks worksheet + optional Attendance worksheet
+                  Supports question-wise Marks worksheet (.xlsx / .xls)
                 </span>
                 <input
                   type="file"
@@ -204,17 +228,6 @@ export function UploadResultsPage() {
                 'max_marks',
                 'marks_obtained',
               ].map((col) => (
-                <code key={col} className="rounded-lg border border-[#DCE2DA] bg-white px-2 py-0.5 text-[11px]">
-                  {col}
-                </code>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-[#F7F8F4] p-3.5">
-            <p className="text-xs font-semibold text-[#243B32]">Optional Attendance Sheet</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {['student_id', 'unit', 'classes_held', 'classes_attended'].map((col) => (
                 <code key={col} className="rounded-lg border border-[#DCE2DA] bg-white px-2 py-0.5 text-[11px]">
                   {col}
                 </code>

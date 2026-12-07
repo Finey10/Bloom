@@ -51,7 +51,7 @@ const FEATURES = [
     icon: Brain,
     title: 'Root-Cause Diagnostic Engine',
     description:
-      'Matches question-wise marks, post-exam reflections, attendance, and class difficulty into transparent hypotheses.',
+      'Matches question-wise marks, post-exam reflections, and class difficulty into transparent hypotheses.',
   },
   {
     icon: ClipboardCheck,

@@ -11,7 +11,8 @@ interface DemoContextValue {
   refreshStudents: () => Promise<void>
   hodAnonymized: boolean
   setHodAnonymized: (val: boolean) => void
-  geminiConfigured: boolean
+  aiProvider: string
+  aiConfigured: boolean
 }
 
 const DemoContext = createContext<DemoContextValue | null>(null)
@@ -26,7 +27,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   })
   const [students, setStudents] = useState<StudentSummary[]>([])
   const [hodAnonymized, setHodAnonymized] = useState(false)
-  const [geminiConfigured, setGeminiConfigured] = useState(false)
+  const [aiProvider, setAiProvider] = useState('local_bank')
+  const [aiConfigured, setAiConfigured] = useState(false)
 
   const refreshStudents = useCallback(async () => {
     try {
@@ -52,8 +54,14 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     refreshStudents()
     api
       .health()
-      .then((h) => setGeminiConfigured(h.gemini_configured))
-      .catch(() => setGeminiConfigured(false))
+      .then((h) => {
+        setAiProvider(h.ai_provider || 'local_bank')
+        setAiConfigured(Boolean(h.ai_configured))
+      })
+      .catch(() => {
+        setAiProvider('local_bank')
+        setAiConfigured(false)
+      })
   }, [refreshStudents])
 
   return (
@@ -67,7 +75,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         refreshStudents,
         hodAnonymized,
         setHodAnonymized,
-        geminiConfigured,
+        aiProvider,
+        aiConfigured,
       }}
     >
       {children}
