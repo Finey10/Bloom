@@ -122,10 +122,10 @@ export function DiagnosticQuizPage() {
         <Badge tone="lavender" className="mb-2">
           Step 2 · VALIDATE
         </Badge>
-        <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">
           Let&apos;s understand where you need help.
         </h1>
-        <p className="mt-1 text-sm text-[#7E8981]">
+        <p className="mt-1 text-sm text-[#CBEFF4]">
           Take a quick 3-question diagnostic micro-assessment to validate or refine a suspected learning gap.
         </p>
       </div>
@@ -134,14 +134,14 @@ export function DiagnosticQuizPage() {
       <Card>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex-1">
-            <label htmlFor="diag-topic-select" className="block text-xs font-semibold text-[#26352D]">
+            <label htmlFor="diag-topic-select" className="block text-xs font-semibold text-[#F4FCFD]">
               Target Topic to Validate
             </label>
             <select
               id="diag-topic-select"
               value={selectedTopic}
               onChange={(e) => setSelectedTopic(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-3 py-2.5 text-sm font-medium text-[#26352D]"
+              className="mt-1.5 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-2.5 text-sm font-medium text-[#F4FCFD]"
             >
               {availableTopics.map((t) => {
                 const diag = data.diagnostics.find((d) => d.topic === t)
@@ -158,7 +158,7 @@ export function DiagnosticQuizPage() {
             type="button"
             disabled={busy || !selectedTopic}
             onClick={handleStartQuiz}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#243B32] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B2D26] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5A0A] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#E04C05] disabled:opacity-50"
           >
             <ClipboardCheck className="h-4 w-4" />
             {busy ? 'Preparing Quiz...' : quiz ? 'Generate New 3-Q Check' : 'Start 3-Question Check'}
@@ -169,12 +169,12 @@ export function DiagnosticQuizPage() {
       {/* Active Quiz */}
       {quiz && !result && (
         <Card className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAE4] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#296B8C] pb-4">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">
+              <h2 className="text-base font-semibold text-[#F4FCFD]">
                 Diagnostic Check · {quiz.topic}
               </h2>
-              <p className="text-xs text-[#7E8981]">
+              <p className="text-xs text-[#B5EBF2]">
                 3 multiple-choice questions · Answer keys remain hidden until submission
               </p>
             </div>
@@ -186,12 +186,12 @@ export function DiagnosticQuizPage() {
 
           <div className="space-y-5">
             {quiz.questions.map((q, idx) => (
-              <div key={q.question_uid} className="rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4">
+              <div key={q.question_uid} className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#243B32]">Question {idx + 1} of 3</span>
+                  <span className="text-xs font-semibold text-[#F4FCFD]">Question {idx + 1} of 3</span>
                   <Badge tone="neutral">{q.difficulty}</Badge>
                 </div>
-                <p className="mt-2 text-sm font-medium text-[#26352D]">{q.question}</p>
+                <p className="mt-2 text-sm font-medium text-[#F4FCFD]">{q.question}</p>
 
                 <div className="mt-3 space-y-2">
                   {q.options.map((opt, optIdx) => {
@@ -205,15 +205,15 @@ export function DiagnosticQuizPage() {
                         }
                         className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
                           selected
-                            ? 'border-[#243B32] bg-[#E7F0E7] font-semibold text-[#243B32]'
-                            : 'border-[#DCE2DA] bg-white text-[#4D5951] hover:border-[#243B32]/40'
+                            ? 'border-[#64DBE8] bg-[#64DBE8]/18 font-semibold text-[#F4FCFD]'
+                            : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:border-[#FF5A0A]/40'
                         }`}
                       >
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
                             selected
-                              ? 'border-[#243B32] bg-[#243B32] text-white'
-                              : 'border-[#CBD3C9] text-[#7E8981]'
+                              ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                              : 'border-[#327B9E] text-[#B5EBF2]'
                           }`}
                         >
                           {String.fromCharCode(65 + optIdx)}
@@ -232,7 +232,7 @@ export function DiagnosticQuizPage() {
               type="button"
               disabled={busy}
               onClick={handleSubmit}
-              className="rounded-xl bg-[#243B32] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B2D26] disabled:opacity-50"
+              className="rounded-xl bg-[#FF5A0A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#E04C05] disabled:opacity-50"
             >
               {busy ? 'Grading...' : 'Submit Diagnostic Quiz'}
             </button>
@@ -243,16 +243,16 @@ export function DiagnosticQuizPage() {
       {/* Results & Diagnostic Refinement */}
       {result && (
         <Card className="space-y-5">
-          <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#E7F0E7]/65 p-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#184965]/95 p-5 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#243B32]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#F4FCFD]">
                 Diagnostic Result · {result.topic}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#243B32]">
+              <p className="mt-1 text-2xl font-bold text-[#F4FCFD]">
                 {result.score} / {result.total_marks} ({result.percentage}%)
               </p>
               {result.diagnostic_update && (
-                <p className="mt-1 text-xs font-medium text-[#26352D]">{result.diagnostic_update}</p>
+                <p className="mt-1 text-xs font-medium text-[#F4FCFD]">{result.diagnostic_update}</p>
               )}
             </div>
 
@@ -260,7 +260,7 @@ export function DiagnosticQuizPage() {
               type="button"
               disabled={busy}
               onClick={handleGeneratePlan}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#243B32] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E04C05]"
             >
               Build 4-Day Recovery Plan <ArrowRight className="h-4 w-4" />
             </button>
@@ -270,10 +270,10 @@ export function DiagnosticQuizPage() {
             {result.breakdown.map((item, idx) => (
               <div
                 key={item.question_uid}
-                className="rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4"
+                className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-medium text-[#26352D]">
+                  <p className="text-sm font-medium text-[#F4FCFD]">
                     {idx + 1}. {item.question}
                   </p>
                   {item.is_correct ? (
@@ -288,15 +288,15 @@ export function DiagnosticQuizPage() {
                 </div>
 
                 <div className="mt-2.5 space-y-1 text-xs">
-                  <p className="text-[#4D5951]">
+                  <p className="text-[#F4FCFD]">
                     Your answer: <strong>{item.options[item.selected_option]}</strong>
                   </p>
                   {!item.is_correct && (
-                    <p className="text-[#243B32]">
+                    <p className="text-[#F4FCFD]">
                       Correct answer: <strong>{item.options[item.correct_option]}</strong>
                     </p>
                   )}
-                  <p className="mt-1.5 rounded-xl bg-white p-2.5 text-[#4D5951]">
+                  <p className="mt-1.5 rounded-xl bg-[#184965] p-2.5 text-[#F4FCFD]">
                     <strong>Explanation:</strong> {item.explanation}
                   </p>
                 </div>

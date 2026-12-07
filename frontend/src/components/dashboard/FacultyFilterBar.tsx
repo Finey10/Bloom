@@ -20,7 +20,7 @@ export function FacultyFilterBar({
   return (
     <div className="bloom-card flex flex-wrap items-center gap-3 p-4">
       <div className="min-w-[190px] flex-1">
-        <label className="block text-[11px] font-medium text-[#7E8981]">Exam</label>
+        <label className="block text-[11px] font-medium text-[#B5EBF2]">Exam</label>
         <select
           value={filters.exam_id || analytics?.selected_exam?.id || ''}
           onChange={(e) =>
@@ -31,7 +31,7 @@ export function FacultyFilterBar({
               topic: 'All',
             }))
           }
-          className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs font-medium text-[#26352D]"
+          className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD]"
         >
           {avail.exams.map((ex) => (
             <option key={ex.id} value={ex.id}>
@@ -42,11 +42,11 @@ export function FacultyFilterBar({
       </div>
 
       <div className="min-w-[130px]">
-        <label className="block text-[11px] font-medium text-[#7E8981]">Class</label>
+        <label className="block text-[11px] font-medium text-[#B5EBF2]">Class</label>
         <select
           value={filters.class_name}
           onChange={(e) => setFilters((prev) => ({ ...prev, class_name: e.target.value, exam_id: undefined }))}
-          className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs font-medium text-[#26352D]"
+          className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD]"
         >
           <option value="All">All Classes</option>
           {avail.classes.map((c) => (
@@ -58,11 +58,11 @@ export function FacultyFilterBar({
       </div>
 
       <div className="min-w-[130px]">
-        <label className="block text-[11px] font-medium text-[#7E8981]">Subject</label>
+        <label className="block text-[11px] font-medium text-[#B5EBF2]">Subject</label>
         <select
           value={filters.subject}
           onChange={(e) => setFilters((prev) => ({ ...prev, subject: e.target.value, exam_id: undefined }))}
-          className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs font-medium text-[#26352D]"
+          className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD]"
         >
           <option value="All">All Subjects</option>
           {avail.subjects.map((s) => (
@@ -74,11 +74,11 @@ export function FacultyFilterBar({
       </div>
 
       <div className="min-w-[115px]">
-        <label className="block text-[11px] font-medium text-[#7E8981]">Unit</label>
+        <label className="block text-[11px] font-medium text-[#B5EBF2]">Unit</label>
         <select
           value={filters.unit}
           onChange={(e) => setFilters((prev) => ({ ...prev, unit: e.target.value }))}
-          className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs font-medium text-[#26352D]"
+          className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD]"
         >
           <option value="All">All Units</option>
           {avail.units.map((u) => (
@@ -90,11 +90,11 @@ export function FacultyFilterBar({
       </div>
 
       <div className="min-w-[150px]">
-        <label className="block text-[11px] font-medium text-[#7E8981]">Topic</label>
+        <label className="block text-[11px] font-medium text-[#B5EBF2]">Topic</label>
         <select
           value={filters.topic}
           onChange={(e) => setFilters((prev) => ({ ...prev, topic: e.target.value }))}
-          className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs font-medium text-[#26352D]"
+          className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD]"
         >
           <option value="All">All Topics</option>
           {avail.topics.map((t) => (
@@ -111,8 +111,8 @@ export function FacultyFilterBar({
           onClick={() => setHodAnonymized(!hodAnonymized)}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
             hodAnonymized
-              ? 'border-[#243B32] bg-[#E7F0E7] text-[#243B32]'
-              : 'border-[#DCE2DA] bg-white text-[#7E8981] hover:text-[#26352D]'
+              ? 'border-[#64DBE8] bg-[#64DBE8]/20 text-[#64DBE8]'
+              : 'border-[#296B8C] bg-[#184965] text-[#B5EBF2] hover:text-[#F4FCFD]'
           }`}
         >
           <ShieldCheck className="h-3.5 w-3.5" />

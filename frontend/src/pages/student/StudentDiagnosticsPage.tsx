@@ -108,8 +108,8 @@ export function StudentDiagnosticsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">My Diagnostics</h1>
-        <p className="mt-1 text-sm text-[#7E8981]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">My Diagnostics</h1>
+        <p className="mt-1 text-sm text-[#CBEFF4]">
           Combine your 30-second post-exam reflections with question marks to uncover probable root causes.
         </p>
       </div>
@@ -118,18 +118,18 @@ export function StudentDiagnosticsPage() {
       <Card>
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-base font-semibold text-[#26352D]">
+            <h2 className="text-base font-semibold text-[#F4FCFD]">
               Post-Exam Reflections ({data.selected_exam.exam_name})
             </h2>
-            <p className="text-xs text-[#7E8981]">
-              Tap how each question felt right after the exam—no answer-paper upload required.
+            <p className="text-xs text-[#B5EBF2]">
+              Tap how each question felt right after the exam—no answer-paper upload required.
             </p>
           </div>
           <button
             type="button"
             disabled={saving}
             onClick={handleSaveReflections}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#243B32] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1B2D26] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#E04C05] disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? 'Updating Diagnostics...' : 'Save Reflections & Re-Analyze'}
@@ -142,22 +142,22 @@ export function StudentDiagnosticsPage() {
             return (
               <div
                 key={q.question_db_id}
-                className="rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4"
+                className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4"
               >
                 <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="forest">{q.question_id}</Badge>
                       <Badge tone="mint">{q.unit}</Badge>
-                      <span className="text-sm font-semibold text-[#26352D]">{q.topic}</span>
+                      <span className="text-sm font-semibold text-[#F4FCFD]">{q.topic}</span>
                     </div>
-                    <p className="mt-1 text-xs text-[#4D5951]">{q.question_text}</p>
+                    <p className="mt-1 text-xs text-[#F4FCFD]">{q.question_text}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className="text-sm font-semibold text-[#26352D]">
+                    <span className="text-sm font-semibold text-[#F4FCFD]">
                       {q.marks_obtained} / {q.max_marks}
                     </span>
-                    <p className="text-[11px] text-[#7E8981]">
+                    <p className="text-[11px] text-[#B5EBF2]">
                       {q.marks_lost > 0 ? `-${q.marks_lost} lost` : 'Full marks'}
                     </p>
                   </div>
@@ -173,8 +173,8 @@ export function StudentDiagnosticsPage() {
                         onClick={() => handleSelectTag(q.question_db_id, opt)}
                         className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                           active
-                            ? 'border-[#243B32] bg-[#243B32] text-white'
-                            : 'border-[#DCE2DA] bg-white text-[#4D5951] hover:border-[#243B32]/40'
+                            ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                            : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:border-[#FF5A0A]/40'
                         }`}
                       >
                         {opt}
@@ -192,8 +192,8 @@ export function StudentDiagnosticsPage() {
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#243B32]">Evidence-Backed Diagnostic Hypotheses</h2>
-            <p className="text-xs text-[#7E8981]">
+            <h2 className="text-lg font-semibold text-[#64DBE8]">Evidence-Backed Diagnostic Hypotheses</h2>
+            <p className="text-xs text-[#CBEFF4]">
               Presented as probable causes supported by marks, reflections, attendance, and class trends.
             </p>
           </div>
@@ -212,8 +212,8 @@ export function StudentDiagnosticsPage() {
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-medium text-[#7E8981]">{d.unit}</span>
-                      <h3 className="text-base font-semibold text-[#26352D]">{d.topic}</h3>
+                      <span className="text-xs font-medium text-[#B5EBF2]">{d.unit}</span>
+                      <h3 className="text-base font-semibold text-[#F4FCFD]">{d.topic}</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <EvidenceBadge level={d.confidence_level} />
@@ -223,28 +223,28 @@ export function StudentDiagnosticsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 rounded-xl bg-[#F7F8F4] p-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#243B32]">
+                  <div className="mt-3 rounded-xl bg-[#184965] p-3">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4FCFD]">
                       <Brain className="h-3.5 w-3.5" />
                       Probable Cause: {d.suspected_cause}
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#4D5951]">{d.evidence}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#F4FCFD]">{d.evidence}</p>
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-[#7E8981]">
-                    <strong className="text-[#26352D]">Suggested next step:</strong> {d.recommended_action}
+                  <p className="mt-3 text-xs leading-relaxed text-[#B5EBF2]">
+                    <strong className="text-[#F4FCFD]">Suggested next step:</strong> {d.recommended_action}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEFEA] pt-3">
-                  <span className="text-xs font-semibold text-[#9A422C]">Marks lost: {d.marks_lost}</span>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#215875] pt-3">
+                  <span className="text-xs font-semibold text-[#FF8F57]">Marks lost: {d.marks_lost}</span>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() =>
                         navigate(`/student/quiz?topic=${encodeURIComponent(d.topic)}&diagnosticId=${d.id}`)
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE2DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#243B32] hover:bg-[#E7F0E7]/60"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-1.5 text-xs font-semibold text-[#F4FCFD] hover:bg-[#1E5676]"
                     >
                       <ClipboardCheck className="h-3.5 w-3.5" />
                       3-Q Quiz
@@ -253,7 +253,7 @@ export function StudentDiagnosticsPage() {
                       type="button"
                       disabled={generatingPlanTopic === d.topic}
                       onClick={() => handleCreatePlan(d.topic, d.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#243B32] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B2D26] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5A0A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#E04C05] disabled:opacity-50"
                     >
                       {generatingPlanTopic === d.topic ? (
                         'Building...'
@@ -274,19 +274,19 @@ export function StudentDiagnosticsPage() {
       {/* Attendance Context */}
       {data.attendance.length > 0 && (
         <Card>
-          <h3 className="text-sm font-semibold text-[#26352D]">Unit Attendance Context</h3>
-          <p className="mt-0.5 text-xs text-[#7E8981]">
+          <h3 className="text-sm font-semibold text-[#F4FCFD]">Unit Attendance Context</h3>
+          <p className="mt-0.5 text-xs text-[#B5EBF2]">
             Low attendance is surfaced only as a possible contributing factor (missed learning opportunities), never as sole proof of why marks were lost.
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {data.attendance.map((a) => (
               <div
                 key={a.unit}
-                className="flex items-center justify-between rounded-xl border border-[#E5EAE4] bg-[#F7F8F4] px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#296B8C] bg-[#184965] px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-semibold text-[#26352D]">{a.unit}</p>
-                  <p className="text-[#7E8981]">
+                  <p className="font-semibold text-[#F4FCFD]">{a.unit}</p>
+                  <p className="text-[#B5EBF2]">
                     {a.classes_attended}/{a.classes_held} classes
                   </p>
                 </div>

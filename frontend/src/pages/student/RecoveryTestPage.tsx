@@ -104,10 +104,10 @@ export function RecoveryTestPage() {
         <Badge tone="mint" className="mb-2">
           Step 4 · VERIFY
         </Badge>
-        <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">
           Recovery Verification Assessment
         </h1>
-        <p className="mt-1 text-sm text-[#7E8981]">
+        <p className="mt-1 text-sm text-[#CBEFF4]">
           Attempt 5 fresh unseen questions on your target topic to verify real improvement over your initial diagnostic.
         </p>
       </div>
@@ -115,14 +115,14 @@ export function RecoveryTestPage() {
       <Card>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex-1">
-            <label htmlFor="rec-topic-select" className="block text-xs font-semibold text-[#26352D]">
+            <label htmlFor="rec-topic-select" className="block text-xs font-semibold text-[#F4FCFD]">
               Topic to Verify
             </label>
             <select
               id="rec-topic-select"
               value={selectedTopic}
               onChange={(e) => setSelectedTopic(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-3 py-2.5 text-sm font-medium text-[#26352D]"
+              className="mt-1.5 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-2.5 text-sm font-medium text-[#F4FCFD]"
             >
               {topics.map((t) => (
                 <option key={t} value={t}>
@@ -136,7 +136,7 @@ export function RecoveryTestPage() {
             type="button"
             disabled={busy || !selectedTopic}
             onClick={handleGenerateTest}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#243B32] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1B2D26] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5A0A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#E04C05] disabled:opacity-50"
           >
             <BookCheck className="h-4 w-4" />
             {busy ? 'Generating 5 Questions...' : 'Start 5-Question Recovery Test'}
@@ -146,12 +146,12 @@ export function RecoveryTestPage() {
 
       {testQuiz && !result && (
         <Card className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5EAE4] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#296B8C] pb-4">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">
+              <h2 className="text-base font-semibold text-[#F4FCFD]">
                 Verification Assessment · {testQuiz.topic}
               </h2>
-              <p className="text-xs text-[#7E8981]">
+              <p className="text-xs text-[#B5EBF2]">
                 5 fresh questions (distinct from initial diagnostic questions). Taking this test does not auto-check your study tasks.
               </p>
             </div>
@@ -163,12 +163,12 @@ export function RecoveryTestPage() {
 
           <div className="space-y-5">
             {testQuiz.questions.map((q, idx) => (
-              <div key={q.question_uid} className="rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4">
+              <div key={q.question_uid} className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#243B32]">Question {idx + 1} of 5</span>
+                  <span className="text-xs font-semibold text-[#F4FCFD]">Question {idx + 1} of 5</span>
                   <Badge tone="neutral">{q.difficulty}</Badge>
                 </div>
-                <p className="mt-2 text-sm font-medium text-[#26352D]">{q.question}</p>
+                <p className="mt-2 text-sm font-medium text-[#F4FCFD]">{q.question}</p>
                 <div className="mt-3 space-y-2">
                   {q.options.map((opt, optIdx) => {
                     const selected = answers[q.question_uid] === optIdx
@@ -181,15 +181,15 @@ export function RecoveryTestPage() {
                         }
                         className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
                           selected
-                            ? 'border-[#243B32] bg-[#E7F0E7] font-semibold text-[#243B32]'
-                            : 'border-[#DCE2DA] bg-white text-[#4D5951] hover:border-[#243B32]/40'
+                            ? 'border-[#64DBE8] bg-[#64DBE8]/18 font-semibold text-[#F4FCFD]'
+                            : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:border-[#FF5A0A]/40'
                         }`}
                       >
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
                             selected
-                              ? 'border-[#243B32] bg-[#243B32] text-white'
-                              : 'border-[#CBD3C9] text-[#7E8981]'
+                              ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                              : 'border-[#327B9E] text-[#B5EBF2]'
                           }`}
                         >
                           {String.fromCharCode(65 + optIdx)}
@@ -208,7 +208,7 @@ export function RecoveryTestPage() {
               type="button"
               disabled={busy}
               onClick={handleSubmit}
-              className="rounded-xl bg-[#243B32] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1B2D26] disabled:opacity-50"
+              className="rounded-xl bg-[#FF5A0A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#E04C05] disabled:opacity-50"
             >
               {busy ? 'Evaluating...' : 'Submit Recovery Test'}
             </button>
@@ -218,30 +218,30 @@ export function RecoveryTestPage() {
 
       {result && (
         <Card className="space-y-5">
-          <div className="grid gap-4 rounded-2xl bg-[#E7F0E7]/65 p-5 md:grid-cols-3">
+          <div className="grid gap-4 rounded-2xl bg-[#184965]/95 p-5 md:grid-cols-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#7E8981]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#B5EBF2]">
                 Initial Diagnostic
               </p>
-              <p className="mt-1 text-xl font-bold text-[#26352D]">
+              <p className="mt-1 text-xl font-bold text-[#F4FCFD]">
                 {result.comparison?.initial_score !== null && result.comparison?.initial_score !== undefined
                   ? `${result.comparison.initial_score}/${result.comparison.initial_total} (${result.comparison.initial_percentage}%)`
                   : 'Not taken yet'}
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#7E8981]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#B5EBF2]">
                 Recovery Assessment
               </p>
-              <p className="mt-1 text-xl font-bold text-[#243B32]">
+              <p className="mt-1 text-xl font-bold text-[#F4FCFD]">
                 {result.score}/{result.total_marks} ({result.percentage}%)
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#7E8981]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#B5EBF2]">
                 Net Change
               </p>
-              <p className="mt-1 inline-flex items-center gap-1.5 text-xl font-bold text-[#243B32]">
+              <p className="mt-1 inline-flex items-center gap-1.5 text-xl font-bold text-[#F4FCFD]">
                 <TrendingUp className="h-5 w-5" />
                 {result.comparison?.improvement_percentage_points !== null &&
                 result.comparison?.improvement_percentage_points !== undefined
@@ -252,12 +252,12 @@ export function RecoveryTestPage() {
           </div>
 
           {result.recommendation && (
-            <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E5EAE4] bg-[#F7F8F4] p-4 sm:flex-row sm:items-center">
-              <p className="text-xs font-medium text-[#26352D]">{result.recommendation}</p>
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#296B8C] bg-[#184965] p-4 sm:flex-row sm:items-center">
+              <p className="text-xs font-medium text-[#F4FCFD]">{result.recommendation}</p>
               <button
                 type="button"
                 onClick={() => navigate('/student/progress')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#243B32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FF5A0A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E04C05]"
               >
                 View My Progress <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -266,9 +266,9 @@ export function RecoveryTestPage() {
 
           <div className="space-y-3">
             {result.breakdown.map((item, idx) => (
-              <div key={item.question_uid} className="rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4">
+              <div key={item.question_uid} className="rounded-2xl border border-[#296B8C] bg-[#184965] p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-medium text-[#26352D]">
+                  <p className="text-sm font-medium text-[#F4FCFD]">
                     {idx + 1}. {item.question}
                   </p>
                   {item.is_correct ? (
@@ -282,15 +282,15 @@ export function RecoveryTestPage() {
                   )}
                 </div>
                 <div className="mt-2 space-y-1 text-xs">
-                  <p className="text-[#4D5951]">
+                  <p className="text-[#F4FCFD]">
                     Your answer: <strong>{item.options[item.selected_option]}</strong>
                   </p>
                   {!item.is_correct && (
-                    <p className="text-[#243B32]">
+                    <p className="text-[#F4FCFD]">
                       Correct answer: <strong>{item.options[item.correct_option]}</strong>
                     </p>
                   )}
-                  <p className="mt-1.5 rounded-xl bg-white p-2.5 text-[#4D5951]">
+                  <p className="mt-1.5 rounded-xl bg-[#184965] p-2.5 text-[#F4FCFD]">
                     <strong>Explanation:</strong> {item.explanation}
                   </p>
                 </div>

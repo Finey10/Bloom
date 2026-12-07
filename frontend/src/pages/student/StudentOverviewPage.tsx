@@ -58,14 +58,14 @@ export function StudentOverviewPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">
+            <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">
               Welcome back, {data.student.name}.
             </h1>
             {selected_exam.is_synthetic_demo && (
               <Badge tone="lavender">Synthetic Demo Dataset</Badge>
             )}
           </div>
-          <p className="mt-1 text-sm text-[#7E8981]">
+          <p className="mt-1 text-sm text-[#CBEFF4]">
             {data.student.student_id} · {data.student.class_name} · {selected_exam.subject} ({selected_exam.exam_name})
           </p>
         </div>
@@ -74,7 +74,7 @@ export function StudentOverviewPage() {
           <select
             value={selected_exam.id}
             onChange={(e) => setSelectedExamId(Number(e.target.value))}
-            className="rounded-xl border border-[#DCE2DA] bg-white px-3 py-2 text-xs font-medium text-[#26352D]"
+            className="rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-2 text-xs font-medium text-[#F4FCFD]"
           >
             {available_exams.map((ex) => (
               <option key={ex.id} value={ex.id}>
@@ -130,19 +130,19 @@ export function StudentOverviewPage() {
 
       {/* Reflection Completion Banner */}
       {performance.reflections_completed < performance.total_questions && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#D8E2D6] bg-[#E7F0E7]/70 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#296B8C] bg-[#184965]/95 p-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm font-semibold text-[#243B32]">
+            <p className="text-sm font-semibold text-[#F4FCFD]">
               Complete your 30-second post-exam reflections ({performance.reflections_completed}/
               {performance.total_questions} tagged)
             </p>
-            <p className="text-xs text-[#4D5951]">
+            <p className="text-xs text-[#F4FCFD]">
               Tagging how each question felt helps Bloom distinguish concept gaps from exam-time pacing issues.
             </p>
           </div>
           <Link
             to="/student/diagnostics"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#243B32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FF5A0A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E04C05]"
           >
             Tag Questions Now <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -154,8 +154,8 @@ export function StudentOverviewPage() {
         <Card className="lg:col-span-7">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">Unit-Wise Performance</h2>
-              <p className="text-xs text-[#7E8981]">
+              <h2 className="text-base font-semibold text-[#F4FCFD]">Unit-Wise Performance</h2>
+              <p className="text-xs text-[#B5EBF2]">
                 Score percentage vs marks lost per unit in {selected_exam.exam_name}
               </p>
             </div>
@@ -165,11 +165,11 @@ export function StudentOverviewPage() {
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={unit_performance} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" vertical={false} />
-                <XAxis dataKey="unit" tick={{ fill: '#4D5951', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#215875" vertical={false} />
+                <XAxis dataKey="unit" tick={{ fill: '#CBEFF4', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fill: '#7E8981', fontSize: 11 }}
+                  tick={{ fill: '#B5EBF2', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   unit="%"
@@ -177,11 +177,13 @@ export function StudentOverviewPage() {
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #E5EAE4',
+                    border: '1px solid #64DBE8',
+                    backgroundColor: '#12384E',
+                    color: '#F4FCFD',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="percentage" name="Score %" fill="#243B32" radius={[8, 8, 0, 0]} barSize={36} />
+                <Bar dataKey="percentage" name="Score %" fill="#FF5A0A" radius={[8, 8, 0, 0]} barSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -190,10 +192,10 @@ export function StudentOverviewPage() {
             {unit_performance.map((u) => (
               <div
                 key={u.unit}
-                className="flex items-center justify-between rounded-xl border border-[#ECEFEA] bg-[#F7F8F4] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#215875] bg-[#184965] px-3 py-2 text-xs"
               >
-                <span className="font-medium text-[#26352D]">{u.unit}</span>
-                <span className="text-[#7E8981]">
+                <span className="font-medium text-[#F4FCFD]">{u.unit}</span>
+                <span className="text-[#B5EBF2]">
                   {u.marks_obtained}/{u.max_marks} ({u.marks_lost} lost)
                 </span>
               </div>
@@ -204,33 +206,33 @@ export function StudentOverviewPage() {
         <Card className="lg:col-span-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">Your Learning Diagnostics</h2>
-              <p className="text-xs text-[#7E8981]">Evidence-backed hypotheses, not certainties</p>
+              <h2 className="text-base font-semibold text-[#F4FCFD]">Your Learning Diagnostics</h2>
+              <p className="text-xs text-[#B5EBF2]">Evidence-backed hypotheses, not certainties</p>
             </div>
-            <Link to="/student/diagnostics" className="text-xs font-semibold text-[#243B32] hover:underline">
+            <Link to="/student/diagnostics" className="text-xs font-semibold text-[#F4FCFD] hover:underline">
               View all
             </Link>
           </div>
 
           <div className="mt-4 space-y-3">
             {diagnostics.length === 0 ? (
-              <p className="rounded-xl bg-[#F7F8F4] p-4 text-xs text-[#7E8981]">
+              <p className="rounded-xl bg-[#184965] p-4 text-xs text-[#B5EBF2]">
                 No major learning gaps flagged for this exam. Great job!
               </p>
             ) : (
               diagnostics.slice(0, 3).map((d) => (
-                <div key={d.id} className="rounded-xl border border-[#E5EAE4] bg-[#F7F8F4] p-3.5">
+                <div key={d.id} className="rounded-xl border border-[#296B8C] bg-[#184965] p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#26352D]">{d.topic}</span>
+                    <span className="text-sm font-semibold text-[#F4FCFD]">{d.topic}</span>
                     <EvidenceBadge level={d.confidence_level} />
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#243B32]">{d.suspected_cause}</p>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#7E8981]">{d.evidence}</p>
+                  <p className="mt-1 text-xs font-medium text-[#F4FCFD]">{d.suspected_cause}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#B5EBF2]">{d.evidence}</p>
                   <div className="mt-2.5 flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-[#9A422C]">-{d.marks_lost} marks</span>
+                    <span className="text-[11px] font-medium text-[#FF8F57]">-{d.marks_lost} marks</span>
                     <Link
                       to={`/student/quiz?topic=${encodeURIComponent(d.topic)}&diagnosticId=${d.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#243B32] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4FCFD] hover:underline"
                     >
                       <ClipboardCheck className="h-3.5 w-3.5" /> Validate with 3-Q Quiz
                     </Link>
@@ -243,30 +245,30 @@ export function StudentOverviewPage() {
       </div>
 
       {/* Quick Action Workflow Strip */}
-      <Card className="bg-white">
+      <Card className="bg-[#12384E]/95">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h2 className="text-base font-semibold text-[#26352D]">Continue Your Recovery Loop</h2>
-            <p className="text-xs text-[#7E8981]">
+            <h2 className="text-base font-semibold text-[#F4FCFD]">Continue Your Recovery Loop</h2>
+            <p className="text-xs text-[#B5EBF2]">
               Validate a suspected gap with a 3-question check, follow your 4-day plan, and verify improvement.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/student/quiz"
-              className="rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-3.5 py-2 text-xs font-semibold text-[#243B32] hover:bg-[#E7F0E7]"
+              className="rounded-xl border border-[#296B8C] bg-[#184965] px-3.5 py-2 text-xs font-semibold text-[#F4FCFD] hover:bg-[#184965]"
             >
               1. Diagnostic Quiz
             </Link>
             <Link
               to="/student/recovery-plan"
-              className="rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-3.5 py-2 text-xs font-semibold text-[#243B32] hover:bg-[#E7F0E7]"
+              className="rounded-xl border border-[#296B8C] bg-[#184965] px-3.5 py-2 text-xs font-semibold text-[#F4FCFD] hover:bg-[#184965]"
             >
               2. Recovery Plan
             </Link>
             <Link
               to="/student/recovery-test"
-              className="rounded-xl bg-[#243B32] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+              className="rounded-xl bg-[#FF5A0A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04C05]"
             >
               3. Recovery Test
             </Link>

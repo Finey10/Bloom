@@ -30,8 +30,8 @@ export function ClassAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">Class Analytics</h1>
-        <p className="mt-1 text-sm text-[#7E8981]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">Class Analytics</h1>
+        <p className="mt-1 text-sm text-[#CBEFF4]">
           Unit-wise scores, question-level difficulty, and topic mark-loss heatmap.
         </p>
       </div>
@@ -40,32 +40,32 @@ export function ClassAnalyticsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="text-base font-semibold text-[#26352D]">Unit-Wise Average Marks (%)</h2>
+          <h2 className="text-base font-semibold text-[#F4FCFD]">Unit-Wise Average Marks (%)</h2>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.unit_wise_average_marks} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" vertical={false} />
-                <XAxis dataKey="unit" tick={{ fill: '#4D5951', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#7E8981', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E5EAE4', fontSize: '12px' }} />
-                <Bar dataKey="average_percentage" name="Avg %" fill="#243B32" radius={[8, 8, 0, 0]} barSize={36} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#215875" vertical={false} />
+                <XAxis dataKey="unit" tick={{ fill: '#CBEFF4', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#B5EBF2', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #64DBE8', backgroundColor: '#12384E', color: '#F4FCFD', fontSize: '12px' }} />
+                <Bar dataKey="average_percentage" name="Avg %" fill="#FF5A0A" radius={[8, 8, 0, 0]} barSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
         <Card>
-          <h2 className="text-base font-semibold text-[#26352D]">Marks Lost by Unit (% Share)</h2>
+          <h2 className="text-base font-semibold text-[#F4FCFD]">Marks Lost by Unit (% Share)</h2>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.marks_lost_by_unit} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" vertical={false} />
-                <XAxis dataKey="unit" tick={{ fill: '#4D5951', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#7E8981', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E5EAE4', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#215875" vertical={false} />
+                <XAxis dataKey="unit" tick={{ fill: '#CBEFF4', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#B5EBF2', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #64DBE8', backgroundColor: '#12384E', color: '#F4FCFD', fontSize: '12px' }} />
                 <Bar dataKey="share_percentage" name="Loss Share %" radius={[8, 8, 0, 0]} barSize={36}>
                   {charts.marks_lost_by_unit.map((entry) => (
-                    <Cell key={entry.unit} fill={entry.is_outlier ? '#C95C42' : '#89A58C'} />
+                    <Cell key={entry.unit} fill={entry.is_outlier ? '#FF5A0A' : '#64DBE8'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -76,18 +76,18 @@ export function ClassAnalyticsPage() {
 
       {/* Question-wise Difficulty */}
       <Card>
-        <h2 className="text-base font-semibold text-[#26352D]">Question-Wise Difficulty (Loss Rate %)</h2>
-        <p className="text-xs text-[#7E8981]">
+        <h2 className="text-base font-semibold text-[#F4FCFD]">Question-Wise Difficulty (Loss Rate %)</h2>
+        <p className="text-xs text-[#B5EBF2]">
           Higher loss rate indicates class-wide struggle or unclear prompt framing.
         </p>
         <div className="mt-4 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={charts.question_wise_difficulty} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" vertical={false} />
-              <XAxis dataKey="question_id" tick={{ fill: '#4D5951', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#7E8981', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E5EAE4', fontSize: '12px' }} />
-              <Bar dataKey="loss_rate" name="Loss Rate %" fill="#E9A28F" radius={[8, 8, 0, 0]} barSize={30} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#215875" vertical={false} />
+              <XAxis dataKey="question_id" tick={{ fill: '#CBEFF4', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#B5EBF2', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #64DBE8', backgroundColor: '#12384E', color: '#F4FCFD', fontSize: '12px' }} />
+              <Bar dataKey="loss_rate" name="Loss Rate %" fill="#FF5A0A" radius={[8, 8, 0, 0]} barSize={30} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -97,8 +97,8 @@ export function ClassAnalyticsPage() {
       <Card>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#26352D]">Class Topic Performance Heatmap</h2>
-            <p className="text-xs text-[#7E8981]">Sorted from highest class marks loss to lowest</p>
+            <h2 className="text-base font-semibold text-[#F4FCFD]">Class Topic Performance Heatmap</h2>
+            <p className="text-xs text-[#B5EBF2]">Sorted from highest class marks loss to lowest</p>
           </div>
           <Badge tone="neutral">{charts.topic_heatmap.length} topics</Badge>
         </div>
@@ -107,23 +107,23 @@ export function ClassAnalyticsPage() {
           {charts.topic_heatmap.map((t) => {
             const severity =
               t.loss_percentage >= 55
-                ? 'border-[#E9A28F] bg-[#FBEAE5]/75'
+                ? 'border-[#FF5A0A]/60 bg-[#FF5A0A]/15'
                 : t.loss_percentage >= 35
-                  ? 'border-[#D6CEEC] bg-[#E9E5F4]/60'
-                  : 'border-[#CBE0CB] bg-[#E7F0E7]/65'
+                  ? 'border-[#64DBE8]/55 bg-[#64DBE8]/12'
+                  : 'border-[#296B8C] bg-[#184965]/90'
             return (
               <div key={t.topic} className={`rounded-2xl border p-4 ${severity}`}>
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#7E8981]">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#B5EBF2]">
                   <span>{t.unit}</span>
                   <span>{t.loss_percentage}% lost</span>
                 </div>
-                <h3 className="mt-1.5 text-sm font-semibold text-[#26352D]">{t.topic}</h3>
-                <div className="mt-3 flex items-center justify-between text-xs text-[#4D5951]">
+                <h3 className="mt-1.5 text-sm font-semibold text-[#F4FCFD]">{t.topic}</h3>
+                <div className="mt-3 flex items-center justify-between text-xs text-[#F4FCFD]">
                   <span>Avg: {t.average_percentage}%</span>
                   <span>-{t.total_marks_lost} pts</span>
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#7E8981]">
-                  Top tag: <strong className="text-[#26352D]">{t.dominant_reflection}</strong>
+                <p className="mt-1.5 text-[11px] text-[#B5EBF2]">
+                  Top tag: <strong className="text-[#F4FCFD]">{t.dominant_reflection}</strong>
                 </p>
               </div>
             )

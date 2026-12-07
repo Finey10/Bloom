@@ -76,37 +76,35 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8F4] text-[#26352D]">
+    <div className="min-h-screen bg-transparent text-[#F2FCFD]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E5EAE4] bg-white/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-40 border-b border-[#64DBE8]/50 bg-[#0D2B3D]/95 text-[#F4FCFD] backdrop-blur-xs">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6">
           <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-lg p-2 text-[#26352D] hover:bg-[#F7F8F4] lg:hidden"
-              aria-label="Toggle navigation menu"
+              className="inline-flex items-center justify-center rounded-xl border border-[#64DBE8]/45 bg-[#184965] p-2 text-[#64DBE8] transition hover:bg-[#1E5676]"
+              aria-label="Toggle floating sidebar"
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <NavLink to="/" className="flex shrink-0 items-center gap-3">
               <BloomLogo size="sm" />
             </NavLink>
-            <Badge tone="mint" className="hidden whitespace-nowrap xl:inline-flex">
-              Hackathon Demo Mode
-            </Badge>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             {/* Role Switcher */}
-            <div className="hidden shrink-0 items-center rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] p-1 sm:flex">
+            <div className="hidden shrink-0 items-center rounded-xl border border-[#296B8C] bg-[#184965] p-1 sm:flex">
               <button
                 type="button"
                 onClick={() => handleRoleSwitch('student')}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   portalRole === 'student'
-                    ? 'bg-[#243B32] text-white shadow-xs'
-                    : 'text-[#7E8981] hover:text-[#26352D]'
+                    ? 'bg-[#FF5A0A] text-white shadow-xs'
+                    : 'text-[#B5EBF2] hover:text-[#F4FCFD]'
                 }`}
               >
                 Student Portal
@@ -116,8 +114,8 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                 onClick={() => handleRoleSwitch('faculty')}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   portalRole === 'faculty'
-                    ? 'bg-[#243B32] text-white shadow-xs'
-                    : 'text-[#7E8981] hover:text-[#26352D]'
+                    ? 'bg-[#FF5A0A] text-white shadow-xs'
+                    : 'text-[#B5EBF2] hover:text-[#F4FCFD]'
                 }`}
               >
                 Faculty Portal
@@ -127,14 +125,14 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
             {/* Student Selector in Student mode, HOD toggle in Faculty mode */}
             {portalRole === 'student' && students.length > 0 && (
               <div className="hidden shrink-0 items-center gap-1.5 md:flex">
-                <label htmlFor="demo-student-select" className="whitespace-nowrap text-xs text-[#7E8981]">
+                <label htmlFor="demo-student-select" className="whitespace-nowrap text-xs text-[#B5EBF2]">
                   Demo ID:
                 </label>
                 <select
                   id="demo-student-select"
                   value={selectedStudentId}
                   onChange={(e) => setSelectedStudentId(e.target.value)}
-                  className="max-w-[185px] rounded-xl border border-[#DCE2DA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#26352D] focus:border-[#243B32] focus:outline-none"
+                  className="max-w-[185px] rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs font-medium text-[#F4FCFD] focus:border-[#FF5A0A] focus:outline-none"
                 >
                   {students.map((s) => (
                     <option key={s.student_id} value={s.student_id}>
@@ -151,8 +149,8 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                 onClick={() => setHodAnonymized(!hodAnonymized)}
                 className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium transition md:inline-flex ${
                   hodAnonymized
-                    ? 'border-[#243B32] bg-[#E7F0E7] text-[#243B32]'
-                    : 'border-[#DCE2DA] bg-white text-[#7E8981] hover:text-[#26352D]'
+                    ? 'border-[#64DBE8] bg-[#64DBE8]/20 text-[#64DBE8]'
+                    : 'border-[#296B8C] bg-[#184965] text-[#B5EBF2] hover:text-[#F4FCFD]'
                 }`}
                 title="Switch between Faculty view and Anonymized HOD aggregate view"
               >
@@ -169,16 +167,16 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                   setNotifOpen(!notifOpen)
                   setProfileOpen(false)
                 }}
-                className="relative rounded-xl border border-[#E5EAE4] bg-white p-2 text-[#26352D] hover:bg-[#F7F8F4]"
+                className="relative rounded-xl border border-[#296B8C] bg-[#184965] p-2 text-[#F4FCFD] hover:bg-[#184965]"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E9A28F]" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#FF5A0A]" />
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#E5EAE4] bg-white p-4 shadow-xl">
+                <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#296B8C] bg-[#184965] p-4 shadow-xl">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#7E8981]">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#B5EBF2]">
                       Bloom Activity
                     </span>
                     <Badge tone={geminiConfigured ? 'mint' : 'lavender'}>
@@ -188,30 +186,30 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                   <div className="mt-3 space-y-2.5 text-xs">
                     {portalRole === 'student' ? (
                       <>
-                        <div className="rounded-xl bg-[#F7F8F4] p-2.5">
-                          <p className="font-medium text-[#26352D]">CIE-1 Diagnostics Ready</p>
-                          <p className="mt-0.5 text-[#7E8981]">
+                        <div className="rounded-xl bg-[#184965] p-2.5">
+                          <p className="font-medium text-[#F4FCFD]">CIE-1 Diagnostics Ready</p>
+                          <p className="mt-0.5 text-[#B5EBF2]">
                             Review your evidence-backed root causes and validate them with a 3-question check.
                           </p>
                         </div>
-                        <div className="rounded-xl bg-[#E7F0E7]/60 p-2.5">
-                          <p className="font-medium text-[#243B32]">Demo Identity Active</p>
-                          <p className="mt-0.5 text-[#7E8981]">
+                        <div className="rounded-xl bg-[#1E5676] p-2.5">
+                          <p className="font-medium text-[#F4FCFD]">Demo Identity Active</p>
+                          <p className="mt-0.5 text-[#B5EBF2]">
                             Viewing records only for {selectedStudentId} ({activeStudent?.name || 'Student'}).
                           </p>
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="rounded-xl bg-[#FBEAE5]/60 p-2.5">
-                          <p className="font-medium text-[#9A422C]">Class-Wide Unit Alert</p>
-                          <p className="mt-0.5 text-[#7E8981]">
+                        <div className="rounded-xl bg-[#FF5A0A]/15 p-2.5">
+                          <p className="font-medium text-[#FF8F57]">Class-Wide Unit Alert</p>
+                          <p className="mt-0.5 text-[#B5EBF2]">
                             Unit 3 shows the highest class-wide marks loss. Check Root-Cause Intelligence.
                           </p>
                         </div>
-                        <div className="rounded-xl bg-[#F7F8F4] p-2.5">
-                          <p className="font-medium text-[#26352D]">Privacy Guard</p>
-                          <p className="mt-0.5 text-[#7E8981]">
+                        <div className="rounded-xl bg-[#184965] p-2.5">
+                          <p className="font-medium text-[#F4FCFD]">Privacy Guard</p>
+                          <p className="mt-0.5 text-[#B5EBF2]">
                             Toggle HOD Anonymized mode anytime to inspect aggregate patterns without student names.
                           </p>
                         </div>
@@ -230,59 +228,59 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                   setProfileOpen(!profileOpen)
                   setNotifOpen(false)
                 }}
-                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#E5EAE4] bg-white px-2.5 py-1.5 text-left hover:bg-[#F7F8F4]"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-left hover:bg-[#184965]"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E7F0E7] text-xs font-semibold text-[#243B32]">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#184965] text-xs font-semibold text-[#F4FCFD]">
                   {portalRole === 'student' ? (selectedStudentId.slice(0, 3) || 'STU') : 'FAC'}
                 </div>
                 <div className="hidden text-left sm:block">
-                  <p className="whitespace-nowrap text-xs font-semibold leading-tight text-[#26352D]">
+                  <p className="whitespace-nowrap text-xs font-semibold leading-tight text-[#F4FCFD]">
                     {portalRole === 'student'
                       ? activeStudent?.name || selectedStudentId
                       : hodAnonymized
                         ? 'HOD Aggregate View'
                         : 'Dr. Ananya Rao'}
                   </p>
-                  <p className="whitespace-nowrap text-[11px] text-[#7E8981]">
+                  <p className="whitespace-nowrap text-[11px] text-[#B5EBF2]">
                     {portalRole === 'student' ? `${selectedStudentId} · Student` : 'CSE Faculty'}
                   </p>
                 </div>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#7E8981]" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#B5EBF2]" />
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[#E5EAE4] bg-white p-3 shadow-xl">
-                  <p className="px-2 py-1 text-[11px] font-medium text-[#7E8981]">
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[#296B8C] bg-[#184965] p-3 shadow-xl">
+                  <p className="px-2 py-1 text-[11px] font-medium text-[#B5EBF2]">
                     Demo Role Switcher (Not production auth)
                   </p>
                   <div className="mt-1 space-y-1">
                     <button
                       type="button"
                       onClick={() => handleRoleSwitch('student')}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#26352D] hover:bg-[#E7F0E7]/60"
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F4FCFD] hover:bg-[#1E5676]"
                     >
-                      <GraduationCap className="h-4 w-4 text-[#243B32]" />
+                      <GraduationCap className="h-4 w-4 text-[#F4FCFD]" />
                       Switch to Student Portal
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRoleSwitch('faculty')}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#26352D] hover:bg-[#E7F0E7]/60"
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F4FCFD] hover:bg-[#1E5676]"
                     >
-                      <Sparkles className="h-4 w-4 text-[#243B32]" />
+                      <Sparkles className="h-4 w-4 text-[#F4FCFD]" />
                       Switch to Faculty Portal
                     </button>
                   </div>
 
                   {portalRole === 'student' && students.length > 0 && (
-                    <div className="mt-2 border-t border-[#E5EAE4] pt-2 md:hidden">
-                      <label className="block px-2 text-[11px] font-medium text-[#7E8981]">
+                    <div className="mt-2 border-t border-[#296B8C] pt-2 md:hidden">
+                      <label className="block px-2 text-[11px] font-medium text-[#B5EBF2]">
                         Select Demo Student
                       </label>
                       <select
                         value={selectedStudentId}
                         onChange={(e) => setSelectedStudentId(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] px-2.5 py-1.5 text-xs"
+                        className="mt-1 w-full rounded-xl border border-[#296B8C] bg-[#184965] px-2.5 py-1.5 text-xs"
                       >
                         {students.map((s) => (
                           <option key={s.student_id} value={s.student_id}>
@@ -294,11 +292,11 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
                   )}
 
                   {portalRole === 'faculty' && (
-                    <div className="mt-2 border-t border-[#E5EAE4] pt-2 md:hidden">
+                    <div className="mt-2 border-t border-[#296B8C] pt-2 md:hidden">
                       <button
                         type="button"
                         onClick={() => setHodAnonymized(!hodAnonymized)}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#26352D] hover:bg-[#F7F8F4]"
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#F4FCFD] hover:bg-[#184965]"
                       >
                         <span>HOD Anonymized Mode</span>
                         <Badge tone={hodAnonymized ? 'mint' : 'neutral'}>
@@ -314,54 +312,61 @@ export function PortalLayout({ portalRole }: { portalRole: RoleMode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px]">
-        {/* Sidebar Desktop & Mobile Drawer */}
-        <aside
-          className={`${
-            mobileOpen ? 'fixed inset-y-16 left-0 z-20 block w-64 shadow-xl' : 'hidden'
-          } w-64 shrink-0 border-r border-[#E5EAE4] bg-white px-4 py-6 lg:block`}
-        >
-          <div className="mb-4 px-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7E8981]">
-              {portalRole === 'student' ? 'Student Workspace' : 'Faculty Intelligence'}
-            </p>
-          </div>
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                      isActive
-                        ? 'bg-[#243B32] text-white shadow-xs'
-                        : 'text-[#4D5951] hover:bg-[#E7F0E7]/60 hover:text-[#243B32]'
-                    }`
-                  }
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </NavLink>
-              )
-            })}
-          </nav>
+      <div className="mx-auto max-w-[1440px]">
+        {/* Backdrop when floating sidebar is open */}
+        {mobileOpen && (
+          <div
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-16 z-30 bg-[#04141E]/45 backdrop-blur-[1px]"
+            aria-hidden="true"
+          />
+        )}
 
-          <div className="mt-8 rounded-2xl border border-[#E5EAE4] bg-[#F7F8F4] p-4">
-            <p className="text-xs font-semibold text-[#243B32]">Recovery Loop</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#7E8981]">
-              DIAGNOSE → VALIDATE → RECOVER → VERIFY
-            </p>
-            <p className="mt-2 text-[11px] text-[#7E8981]">
-              All diagnoses are evidence-backed hypotheses from marks, reflections, and class trends.
-            </p>
-          </div>
-        </aside>
+        {/* Floating Sidebar */}
+        {mobileOpen && (
+          <aside className="fixed left-4 top-20 z-40 max-h-[calc(100vh-6rem)] w-64 overflow-y-auto rounded-2xl border border-[#64DBE8]/55 bg-[#12384E]/95 px-4 py-5 text-[#F4FCFD] shadow-2xl backdrop-blur-md">
+            <div className="mb-4 px-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B5EBF2]">
+                {portalRole === 'student' ? 'Student Workspace' : 'Faculty Intelligence'}
+              </p>
+            </div>
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                        isActive
+                          ? 'bg-[#FF5A0A] text-white shadow-xs'
+                          : 'text-[#F4FCFD] hover:bg-[#1E5676] hover:text-[#F4FCFD]'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                )
+              })}
+            </nav>
+
+            <div className="mt-8 rounded-2xl border border-[#296B8C] bg-[#184965] p-4">
+              <p className="text-xs font-semibold text-[#F4FCFD]">Recovery Loop</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#B5EBF2]">
+                DIAGNOSE → VALIDATE → RECOVER → VERIFY
+              </p>
+              <p className="mt-2 text-[11px] text-[#B5EBF2]">
+                All diagnoses are evidence-backed hypotheses from marks, reflections, and class trends.
+              </p>
+            </div>
+          </aside>
+        )}
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
           <Outlet />
         </main>
       </div>

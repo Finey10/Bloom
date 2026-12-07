@@ -76,10 +76,10 @@ export function RecoveryPlanPage() {
           <Badge tone="coral" className="mb-2">
             Step 3 · RECOVER
           </Badge>
-          <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">
             Personalized Recovery Plans
           </h1>
-          <p className="mt-1 text-sm text-[#7E8981]">
+          <p className="mt-1 text-sm text-[#CBEFF4]">
             Complete daily targeted tasks, then verify your mastery with a fresh 5-question recovery assessment.
           </p>
         </div>
@@ -89,7 +89,7 @@ export function RecoveryPlanPage() {
             <select
               value={topicToCreate}
               onChange={(e) => setSelectedTopic(e.target.value)}
-              className="rounded-xl border border-[#DCE2DA] bg-white px-3 py-2 text-xs font-medium text-[#26352D]"
+              className="rounded-xl border border-[#296B8C] bg-[#184965] px-3 py-2 text-xs font-medium text-[#F4FCFD]"
             >
               {candidateTopics.map((t) => (
                 <option key={t} value={t}>
@@ -101,7 +101,7 @@ export function RecoveryPlanPage() {
               type="button"
               disabled={creating}
               onClick={handleGeneratePlan}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#243B32] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B2D26] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5A0A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E04C05] disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
               {creating ? 'Generating...' : 'Generate Plan'}
@@ -119,7 +119,7 @@ export function RecoveryPlanPage() {
               type="button"
               disabled={creating || !topicToCreate}
               onClick={handleGeneratePlan}
-              className="rounded-xl bg-[#243B32] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+              className="rounded-xl bg-[#FF5A0A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#E04C05]"
             >
               Create Plan for {topicToCreate}
             </button>
@@ -129,28 +129,28 @@ export function RecoveryPlanPage() {
         <div className="space-y-6">
           {data.recovery_plans.map((plan) => (
             <Card key={plan.id} className="space-y-5 p-6">
-              <div className="flex flex-col justify-between gap-4 border-b border-[#E5EAE4] pb-4 md:flex-row md:items-center">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#296B8C] pb-4 md:flex-row md:items-center">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={plan.status === 'completed' ? 'mint' : 'lavender'}>
                       {plan.status === 'completed' ? 'Plan Completed' : 'In Progress'}
                     </Badge>
-                    <span className="text-xs font-medium text-[#7E8981]">{plan.topic}</span>
+                    <span className="text-xs font-medium text-[#B5EBF2]">{plan.topic}</span>
                   </div>
-                  <h2 className="mt-2 text-lg font-semibold text-[#26352D]">{plan.title}</h2>
-                  <p className="mt-1 text-xs text-[#7E8981]">{plan.description}</p>
+                  <h2 className="mt-2 text-lg font-semibold text-[#F4FCFD]">{plan.title}</h2>
+                  <p className="mt-1 text-xs text-[#B5EBF2]">{plan.description}</p>
                 </div>
 
                 <div className="min-w-[200px]">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#26352D]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#F4FCFD]">
                     <span>
                       {plan.completed_tasks} / {plan.total_tasks} tasks
                     </span>
                     <span>{plan.completion_percentage}%</span>
                   </div>
-                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E5EAE4]">
+                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#296B8C]">
                     <div
-                      className="h-full rounded-full bg-[#243B32] transition-all"
+                      className="h-full rounded-full bg-[#FF5A0A] transition-all"
                       style={{ width: `${plan.completion_percentage}%` }}
                     />
                   </div>
@@ -164,8 +164,8 @@ export function RecoveryPlanPage() {
                     key={task.id}
                     className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
                       task.is_completed
-                        ? 'border-[#CBE0CB] bg-[#E7F0E7]/45'
-                        : 'border-[#E5EAE4] bg-[#F7F8F4]'
+                        ? 'border-[#64DBE8]/55 bg-[#64DBE8]/12'
+                        : 'border-[#296B8C] bg-[#184965]'
                     }`}
                   >
                     <div>
@@ -173,12 +173,12 @@ export function RecoveryPlanPage() {
                         <Badge tone={task.is_completed ? 'mint' : 'neutral'}>
                           Day {task.day_number}
                         </Badge>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#7E8981]">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#B5EBF2]">
                           <Clock className="h-3 w-3" /> {task.estimated_duration}
                         </span>
                       </div>
-                      <h3 className="mt-2.5 text-sm font-semibold text-[#26352D]">{task.title}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#4D5951]">{task.description}</p>
+                      <h3 className="mt-2.5 text-sm font-semibold text-[#F4FCFD]">{task.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#F4FCFD]">{task.description}</p>
                     </div>
 
                     <button
@@ -187,8 +187,8 @@ export function RecoveryPlanPage() {
                       onClick={() => handleToggleTask(task.id, task.is_completed)}
                       className={`mt-4 inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                         task.is_completed
-                          ? 'border-[#243B32] bg-[#243B32] text-white'
-                          : 'border-[#DCE2DA] bg-white text-[#243B32] hover:bg-[#E7F0E7]'
+                          ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                          : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:bg-[#184965]'
                       }`}
                     >
                       {task.is_completed ? (
@@ -206,12 +206,12 @@ export function RecoveryPlanPage() {
               </div>
 
               {/* Resources + Next Step */}
-              <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#F7F8F4] p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#184965] p-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#26352D]">
-                    <BookOpen className="h-3.5 w-3.5 text-[#243B32]" /> Recommended Resources
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4FCFD]">
+                    <BookOpen className="h-3.5 w-3.5 text-[#F4FCFD]" /> Recommended Resources
                   </p>
-                  <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-xs text-[#7E8981]">
+                  <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-xs text-[#B5EBF2]">
                     {plan.recommended_resources.map((res) => (
                       <li key={res}>{res}</li>
                     ))}
@@ -223,7 +223,7 @@ export function RecoveryPlanPage() {
                   onClick={() =>
                     navigate(`/student/recovery-test?topic=${encodeURIComponent(plan.topic)}`)
                   }
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#243B32] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1B2D26]"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#E04C05]"
                 >
                   Take Recovery Verification Test <ArrowRight className="h-4 w-4" />
                 </button>

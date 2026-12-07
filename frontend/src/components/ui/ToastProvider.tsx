@@ -39,19 +39,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="flex items-start gap-3 rounded-xl border border-[#DCE3DA] bg-white p-3.5 shadow-lg transition-all"
+            className="flex items-start gap-3 rounded-xl border border-[#64DBE8]/65 bg-[#12384E] p-3.5 shadow-lg transition-all"
           >
-            {t.variant === 'success' && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#243B32]" />}
-            {t.variant === 'error' && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C95C42]" />}
-            {t.variant === 'info' && <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#6F61A8]" />}
+            {t.variant === 'success' && <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#64DBE8]" />}
+            {t.variant === 'error' && <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#FF5A0A]" />}
+            {t.variant === 'info' && <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#64DBE8]" />}
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-[#26352D]">{t.title}</p>
-              {t.description && <p className="mt-0.5 text-xs text-[#7E8981]">{t.description}</p>}
+              <p className="text-sm font-semibold text-[#F4FCFD]">{t.title}</p>
+              {t.description && <p className="mt-0.5 text-xs text-[#B5EBF2]">{t.description}</p>}
             </div>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              className="rounded-md p-1 text-[#7E8981] hover:bg-[#F7F8F4] hover:text-[#26352D]"
+              className="rounded-md p-1 text-[#B5EBF2] hover:bg-[#184965] hover:text-[#F4FCFD]"
               aria-label="Close notification"
             >
               <X className="h-4 w-4" />

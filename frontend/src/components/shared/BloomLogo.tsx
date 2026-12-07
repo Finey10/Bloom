@@ -8,11 +8,13 @@ export function BloomLogo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
   return (
     <div className="inline-flex items-center gap-2.5">
       <div
-        className={`${iconBox} flex items-center justify-center bg-[#243B32] text-[#E7F0E7] shadow-xs`}
+        className={`${iconBox} flex items-center justify-center bg-[#FF5A0A] text-white shadow-xs`}
       >
         <Sprout className={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} />
       </div>
-      <span className={`${textSize} font-bold tracking-tight text-[#243B32]`}>bloom.</span>
+      <span className={`${textSize} font-bold tracking-tight text-[#F1FBFC]`}>
+        bloom<span className="text-[#FF5A0A]">.</span>
+      </span>
     </div>
   )
 }

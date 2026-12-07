@@ -35,12 +35,12 @@ export function FacultyOverviewPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">Academic Intelligence</h1>
-            <p className="mt-1 text-sm text-[#7E8981]">Class-wide marks loss and recovery diagnostics</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">Academic Intelligence</h1>
+            <p className="mt-1 text-sm text-[#CBEFF4]">Class-wide marks loss and recovery diagnostics</p>
           </div>
           <Link
             to="/faculty/upload"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#243B32] px-4 py-2.5 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2.5 text-xs font-semibold text-white"
           >
             <FileSpreadsheet className="h-4 w-4" /> Upload CIE Results
           </Link>
@@ -51,7 +51,7 @@ export function FacultyOverviewPage() {
           action={
             <Link
               to="/faculty/upload"
-              className="rounded-xl bg-[#243B32] px-5 py-2.5 text-xs font-semibold text-white"
+              className="rounded-xl bg-[#FF5A0A] px-5 py-2.5 text-xs font-semibold text-white"
             >
               Go to Upload Results
             </Link>
@@ -68,18 +68,18 @@ export function FacultyOverviewPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">Academic Intelligence</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">Academic Intelligence</h1>
             {selected_exam.is_synthetic_demo && <Badge tone="lavender">Synthetic Demo Dataset</Badge>}
             {hod_anonymized && <Badge tone="mint">HOD Anonymized Aggregates</Badge>}
           </div>
-          <p className="mt-1 text-sm text-[#7E8981]">
+          <p className="mt-1 text-sm text-[#CBEFF4]">
             {selected_exam.exam_name} · {selected_exam.subject} · {selected_exam.class_name}
           </p>
         </div>
 
         <Link
           to="/faculty/upload"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#243B32] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1B2D26]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A0A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#E04C05]"
         >
           <FileSpreadsheet className="h-4 w-4" /> Upload CIE Results
         </Link>
@@ -132,14 +132,14 @@ export function FacultyOverviewPage() {
 
       {/* Actionable Faculty Suggestions */}
       {actionable_suggestions.length > 0 && (
-        <Card className="border-[#CBE0CB] bg-[#E7F0E7]/55">
+        <Card className="border-[#64DBE8]/45 bg-[#174A66]/92">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#243B32] text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5A0A] text-white">
               <Lightbulb className="h-4 w-4" />
             </div>
             <div className="space-y-1.5">
-              <h2 className="text-sm font-semibold text-[#243B32]">Actionable Teaching Intelligence</h2>
-              <ul className="space-y-1 text-xs text-[#26352D]">
+              <h2 className="text-sm font-semibold text-[#F4FCFD]">Actionable Teaching Intelligence</h2>
+              <ul className="space-y-1 text-xs text-[#F4FCFD]">
                 {actionable_suggestions.map((s) => (
                   <li key={s}>• {s}</li>
                 ))}
@@ -154,8 +154,8 @@ export function FacultyOverviewPage() {
         <Card className="lg:col-span-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">Marks Lost by Unit (% of Class Total)</h2>
-              <p className="text-xs text-[#7E8981]">Outlier units highlighted for targeted re-teaching</p>
+              <h2 className="text-base font-semibold text-[#F4FCFD]">Marks Lost by Unit (% of Class Total)</h2>
+              <p className="text-xs text-[#B5EBF2]">Outlier units highlighted for targeted re-teaching</p>
             </div>
             <Badge tone="coral">{metrics.most_difficult_unit} Outlier</Badge>
           </div>
@@ -166,13 +166,13 @@ export function FacultyOverviewPage() {
                 layout="vertical"
                 margin={{ top: 6, right: 20, left: 10, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" horizontal={false} />
-                <XAxis type="number" unit="%" tick={{ fill: '#7E8981', fontSize: 11 }} axisLine={false} />
-                <YAxis type="category" dataKey="unit" tick={{ fill: '#26352D', fontSize: 12 }} width={64} axisLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E5EAE4', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#215875" horizontal={false} />
+                <XAxis type="number" unit="%" tick={{ fill: '#B5EBF2', fontSize: 11 }} axisLine={false} />
+                <YAxis type="category" dataKey="unit" tick={{ fill: '#CBEFF4', fontSize: 12 }} width={64} axisLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #64DBE8', backgroundColor: '#12384E', color: '#F4FCFD', fontSize: '12px' }} />
                 <Bar dataKey="share_percentage" name="Share of Class Loss %" radius={[0, 8, 8, 0]} barSize={24}>
                   {charts.marks_lost_by_unit.map((entry) => (
-                    <Cell key={entry.unit} fill={entry.is_outlier ? '#C95C42' : '#89A58C'} />
+                    <Cell key={entry.unit} fill={entry.is_outlier ? '#FF5A0A' : '#64DBE8'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -183,21 +183,21 @@ export function FacultyOverviewPage() {
         <Card className="lg:col-span-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-[#26352D]">Unit-Wise Average Score (%)</h2>
-              <p className="text-xs text-[#7E8981]">Computed live from uploaded question marks</p>
+              <h2 className="text-base font-semibold text-[#F4FCFD]">Unit-Wise Average Score (%)</h2>
+              <p className="text-xs text-[#B5EBF2]">Computed live from uploaded question marks</p>
             </div>
-            <Link to="/faculty/analytics" className="text-xs font-semibold text-[#243B32] hover:underline">
+            <Link to="/faculty/analytics" className="text-xs font-semibold text-[#F4FCFD] hover:underline">
               Full Analytics →
             </Link>
           </div>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.unit_wise_average_marks} margin={{ top: 6, right: 12, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE4" vertical={false} />
-                <XAxis dataKey="unit" tick={{ fill: '#4D5951', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#7E8981', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #E5EAE4', fontSize: '12px' }} />
-                <Bar dataKey="average_percentage" name="Class Avg %" fill="#243B32" radius={[8, 8, 0, 0]} barSize={36} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#215875" vertical={false} />
+                <XAxis dataKey="unit" tick={{ fill: '#CBEFF4', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fill: '#B5EBF2', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #64DBE8', backgroundColor: '#12384E', color: '#F4FCFD', fontSize: '12px' }} />
+                <Bar dataKey="average_percentage" name="Class Avg %" fill="#FF5A0A" radius={[8, 8, 0, 0]} barSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>

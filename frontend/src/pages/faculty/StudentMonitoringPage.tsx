@@ -40,8 +40,8 @@ export function StudentMonitoringPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#243B32]">Student Monitoring</h1>
-          <p className="mt-1 text-sm text-[#7E8981]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#64DBE8]">Student Monitoring</h1>
+          <p className="mt-1 text-sm text-[#CBEFF4]">
             Supportive early-intervention view identifying learners who may benefit from a check-in.
           </p>
         </div>
@@ -53,13 +53,13 @@ export function StudentMonitoringPage() {
       <Card>
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#7E8981]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#B5EBF2]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student ID, name, or topic..."
-              className="w-full rounded-xl border border-[#DCE2DA] bg-[#F7F8F4] py-2 pl-9 pr-3 text-xs text-[#26352D] focus:border-[#243B32] focus:outline-none"
+              className="w-full rounded-xl border border-[#296B8C] bg-[#184965] py-2 pl-9 pr-3 text-xs text-[#F4FCFD] focus:border-[#FF5A0A] focus:outline-none"
             />
           </div>
 
@@ -71,8 +71,8 @@ export function StudentMonitoringPage() {
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                   statusFilter === st
-                    ? 'border-[#243B32] bg-[#243B32] text-white'
-                    : 'border-[#DCE2DA] bg-white text-[#4D5951] hover:bg-[#F7F8F4]'
+                    ? 'border-[#FF5A0A] bg-[#FF5A0A] text-white'
+                    : 'border-[#296B8C] bg-[#184965] text-[#F4FCFD] hover:bg-[#184965]'
                 }`}
               >
                 {st}
@@ -84,7 +84,7 @@ export function StudentMonitoringPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5EAE4] text-[#7E8981]">
+              <tr className="border-b border-[#296B8C] text-[#B5EBF2]">
                 <th className="py-2.5 pr-4 font-medium">Student ID</th>
                 <th className="py-2.5 pr-4 font-medium">Student Name</th>
                 <th className="py-2.5 pr-4 font-medium">Total Marks</th>
@@ -94,26 +94,26 @@ export function StudentMonitoringPage() {
                 <th className="py-2.5 font-medium">Latest Progress</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEFEA]">
+            <tbody className="divide-y divide-[#215875]">
               {filtered.map((row) => (
                 <tr key={row.student_id}>
-                  <td className="py-3 pr-4 font-semibold text-[#243B32]">{row.student_id}</td>
-                  <td className="py-3 pr-4 font-medium text-[#26352D]">{row.student_name}</td>
+                  <td className="py-3 pr-4 font-semibold text-[#F4FCFD]">{row.student_id}</td>
+                  <td className="py-3 pr-4 font-medium text-[#F4FCFD]">{row.student_name}</td>
                   <td className="py-3 pr-4">
                     {row.total_marks}/{row.max_marks} ({row.percentage}%)
                   </td>
-                  <td className="py-3 pr-4 text-[#4D5951]">{row.weakest_topic}</td>
-                  <td className="py-3 pr-4 max-w-[220px] text-[#7E8981]">{row.suspected_cause}</td>
+                  <td className="py-3 pr-4 text-[#F4FCFD]">{row.weakest_topic}</td>
+                  <td className="py-3 pr-4 max-w-[220px] text-[#B5EBF2]">{row.suspected_cause}</td>
                   <td className="py-3 pr-4">
                     <Badge tone={statusTone(row.recovery_status)}>{row.recovery_status}</Badge>
                   </td>
-                  <td className="py-3 text-[#4D5951]">{row.latest_progress}</td>
+                  <td className="py-3 text-[#F4FCFD]">{row.latest_progress}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {filtered.length === 0 && (
-            <p className="py-6 text-center text-xs text-[#7E8981]">No matching student records found.</p>
+            <p className="py-6 text-center text-xs text-[#B5EBF2]">No matching student records found.</p>
           )}
         </div>
       </Card>
